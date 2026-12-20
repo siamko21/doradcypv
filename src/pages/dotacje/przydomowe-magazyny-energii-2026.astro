@@ -3,51 +3,50 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import KalkulatorDotacji from '../../components/KalkulatorDotacji.astro';
-import FormularzPowiadomienie from '../../components/FormularzPowiadomienie.astro';
-import { PME2 } from '../../config/dotacje';
+import { PME2, zl, dataPL } from '../../config/dotacje';
 
-const statusOpis = {
-  'przed naborem': {
-    etykieta: 'Nabór jeszcze się nie rozpoczął',
-    kolor: 'bg-orange-50 text-orange-800 border-orange-200',
-    tresc: `Nabór wniosków jest planowany na ${PME2.naborPlanowany}. NFOŚiGW nie potwierdził jeszcze dokładnej daty startu — jak tylko formularz wniosku (GWD) zostanie uruchomiony, zaktualizujemy tę stronę. Zostaw kontakt poniżej, żebyśmy napisali do Ciebie w dniu startu.`,
-  },
-  'nabor trwa': {
-    etykieta: 'Nabór trwa',
-    kolor: 'bg-brand-light text-brand-secondary border-brand-primary/30',
-    tresc: 'Nabór wniosków jest aktualnie otwarty. Wnioski składa się elektronicznie przez Generator Wniosków o Dofinansowanie (GWD) na koncie z profilem zaufanym lub e-dowodem.',
-  },
-  zamkniety: {
-    etykieta: 'Nabór zamknięty',
-    kolor: 'bg-stone-100 text-slate-600 border-stone-300',
-    tresc: 'Nabór wniosków w tej edycji programu został zamknięty (wyczerpanie budżetu lub upłynięty termin). Skontaktuj się z nami, żeby dowiedzieć się o kolejnych edycjach lub alternatywnych programach.',
-  },
-}[PME2.status];
+const w = PME2.wykorzystanie;
 
 const faqItems = [
   {
-    q: 'Kiedy rusza nabór wniosków w programie PME2?',
-    a: `Zgodnie z oficjalną stroną programu (przydomowemagazyny.gov.pl) nabór jest planowany na ${PME2.naborPlanowany}. Dokładna data nie została jeszcze potwierdzona — wcześniejsza zapowiedź konkretnego terminu została przez NFOŚiGW wycofana, dlatego nie podajemy tu daty dziennej, dopóki nie pojawi się ona na stronie rządowej.`,
+    q: 'Do kiedy można złożyć wniosek?',
+    a: `Nabór trwa od ${dataPL(PME2.naborOd)} do ${dataPL(PME2.naborDo)}. Wniosek składa się elektronicznie w Generatorze Wniosków o Dofinansowanie (GWD) na stronie NFOŚiGW.`,
   },
   {
-    q: 'Ile pieniędzy mogę dostać z PME2?',
-    a: `Maksymalnie ${PME2.maxDotacja.toLocaleString('pl-PL')} zł na jeden punkt poboru energii (PPE), w tym do ${PME2.skladowe.magazynEnergii.toLocaleString('pl-PL')} zł na magazyn energii, ${PME2.skladowe.premiaSprzetEuropejski.toLocaleString('pl-PL')} zł premii za sprzęt produkcji europejskiej i ${PME2.skladowe.magazynCiepla.toLocaleString('pl-PL')} zł na magazyn ciepła. Dotacja pokrywa maksymalnie ${PME2.procentKosztow * 100}% kosztów kwalifikowanych.`,
+    q: 'Ile pieniędzy mogę dostać?',
+    a: `Do ${PME2.procentKosztow * 100}% ceny magazynu z montażem, nie więcej niż ${PME2.stawkaZaKWh} zł za każdą 1 kWh pojemności: maksymalnie ${zl(PME2.limitNetBilling)} przy net-billingu albo ${zl(PME2.limitNetMetering)} przy net-meteringu (opustach). Do tego do ${zl(PME2.premiaUE)}, jeśli magazyn albo falownik hybrydowy wyprodukowano w UE. Dla magazynu energii daje to maksymalnie ${zl(PME2.maxMagazynEnergii)}. Dotacja razem z dopłatą za sprzęt z UE nie może przekroczyć 50% ceny magazynu.`,
+  },
+  {
+    q: `Dlaczego ${zl(PME2.maxMagazynEnergii)}, a nie ${zl(PME2.maxNaPPE)}?`,
+    a: `Program daje maksymalnie ${zl(PME2.maxNaPPE)} na jeden punkt poboru energii, ale ostatni 1 000 zł przysługuje wyłącznie na magazyn ciepła (zbiornik na wodę). Dla samego magazynu energii maksimum to ${zl(PME2.maxMagazynEnergii)} i tę kwotę podajemy.`,
   },
   {
     q: 'Kto może złożyć wniosek?',
-    a: 'Osoby fizyczne będące prosumentami — czyli mające przyłączoną do sieci mikroinstalację OZE (np. fotowoltaikę) i umowę kompleksową z zakładem energetycznym.',
+    a: 'Osoba fizyczna, która ma przyłączoną do sieci instalację fotowoltaiczną i umowę kompleksową na prąd. Wsparcie nie obejmuje sytuacji, w której umowa na prąd dotyczy działalności gospodarczej prowadzonej pod tym adresem.',
   },
   {
-    q: 'Jakie warunki techniczne musi spełnić magazyn energii?',
-    a: `Pojemność magazynu (w Wh) musi wynosić co najmniej dwukrotność mocy zainstalowanej instalacji PV (w Wp), a jednocześnie nie mniej niż ${PME2.minPojemnoscMagazynuKWh} kWh. To warunek konieczny — magazyn, który go nie spełnia, nie kwalifikuje się do dotacji niezależnie od pozostałych parametrów.`,
+    q: 'Jaki magazyn spełnia warunki programu?',
+    a: `Pojemność co najmniej ${PME2.minPojemnoscKWh} kWh i co najmniej ${PME2.kWhNaKWp} kWh na każdy 1 kWp paneli, czyli przy 8 kWp minimum 16 kWh. Pojemność nie może być nawet minimalnie mniejsza, inaczej wniosek zostanie odrzucony. Magazyn musi mieć system zarządzania energią (EMS) i umożliwiać pracę wyspową, a jego cena nie może przekroczyć ${zl(PME2.maxCenaZaKWh)} brutto za 1 kWh (bez falownika i EMS).`,
   },
   {
-    q: 'Od kiedy liczą się koszty kwalifikowane?',
-    a: `Koszty kwalifikowane to te poniesione od ${new Date(PME2.kosztyKwalifikowaneOd).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })}. Wcześniejsze zakupy nie zostaną rozliczone w tym programie.`,
+    q: 'Wniosek składa się przed montażem czy po?',
+    a: `Po. W dniu złożenia wniosku magazyn musi być opłacony, zamontowany i zgłoszony do operatora sieci. Liczą się koszty poniesione od ${dataPL(PME2.kosztyOd)}. Dotacja to zwrot części kosztów, więc najpierw płacisz za magazyn, a pieniądze z programu przychodzą po ocenie wniosku.`,
   },
   {
-    q: 'Jakie dokumenty trzeba przygotować do wniosku?',
-    a: 'Zgodnie z zapowiedzianą listą (elektronicznie, w formacie PDF/JPG): faktura zakupu, potwierdzenie płatności, zaświadczenie OSD z numerem PPE, protokół odbioru prac, dokumentacja fotograficzna urządzeń z tabliczkami znamionowymi, karta produktu/etykieta energetyczna, potwierdzenie rachunku bankowego do wypłaty, ewentualne pełnomocnictwo oraz oświadczenie DNSH. Ostateczna lista zostanie potwierdzona w regulaminie naboru — pomożemy Ci ją skompletować.',
+    q: 'Jakie dokumenty są potrzebne?',
+    a: 'Faktury i potwierdzenia zapłaty, zaświadczenie od operatora sieci i protokół odbioru (oba na aktualnych wzorach z programu), zdjęcia urządzeń z tabliczkami znamionowymi, karta produktu, potwierdzenie numeru konta, oświadczenie DNSH i ewentualnie pełnomocnictwo. Brak wymaganego załącznika oznacza odrzucenie wniosku bez możliwości poprawy, dlatego u nas komplet dokumentów przygotowujemy za klienta.',
+  },
+  {
+    q: 'Jak długo trwa ocena i wypłata?',
+    a: `Ocena trwa do ${PME2.ocenaDniRoboczych} dni roboczych od rejestracji wniosku. Umowę zawiera się do ${PME2.umowaDniRoboczych} dni roboczych od uchwały Zarządu NFOŚiGW, a pieniądze trafiają na konto do ${PME2.wyplataDniRoboczych} dni roboczych od zawiadomienia o przyznaniu dofinansowania.`,
+  },
+  {
+    q: 'Czy pieniądze w programie się kończą?',
+    a: `Budżet programu to 1 mld zł. Według strony programu do ${dataPL(w.stanNa)} złożono ${w.wnioski.toLocaleString('pl-PL')} wnioski na ponad ${w.kwotaMlnZl} mln zł, czyli ${w.procentBudzetu.toLocaleString('pl-PL')}% budżetu. Pośpiech nie jest więc potrzebny, ale ocena trwa długo, dlatego warto zamontować magazyn bez zwłoki.`,
+  },
+  {
+    q: 'Czy można połączyć PME2 z inną dotacją?',
+    a: 'Nie na ten sam magazyn: program nie dopuszcza podwójnego finansowania, więc magazyn dofinansowany z innego programu jest wykluczony. Fotowoltaika sfinansowana wcześniej z innej dotacji nie jest przeszkodą.',
   },
 ];
 
@@ -63,8 +62,8 @@ const faqSchema = {
 ---
 
 <BaseLayout
-  title="PME2 — dotacja do magazynu energii 2026 | DoradcyPV"
-  description={`Nabór w programie Przydomowe Magazyny Energii część 2 (PME2): ${PME2.naborPlanowany}. Do ${PME2.maxDotacja.toLocaleString('pl-PL')} zł dotacji na magazyn energii. Sprawdź warunki i policz swoją dotację.`}
+  title="PME2: dotacja do magazynu energii do 18 000 zł, nabór trwa | DoradcyPV"
+  description={`Nabór PME2 trwa do ${dataPL(PME2.naborDo)}. Do 30% ceny magazynu, maks. 800 zł za kWh i 16 000 zł, plus 2 000 zł za sprzęt z UE. Warunek: 2 kWh na 1 kWp. Policz swoją dotację.`}
   canonicalPath="/dotacje/przydomowe-magazyny-energii-2026"
   ogImage="/og/pme2.jpg"
 >
@@ -81,27 +80,26 @@ const faqSchema = {
         Wróć na stronę główną
       </a>
 
-      <p class="font-body text-xs text-slate-500 mb-3">
-        Ostatnia aktualizacja: {new Date(PME2.ostatniaAktualizacja).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })}
-      </p>
+      <p class="font-body text-xs text-slate-500 mb-3">Zasady sprawdzone na stronie programu: {dataPL(PME2.sprawdzono)}</p>
 
       <h1 class="font-heading font-extrabold text-3xl sm:text-4xl text-brand-dark mb-4">
-        PME2: dotacja do magazynu energii — {PME2.naborPlanowany}
+        PME2: dotacja do magazynu energii. Nabór trwa do {dataPL(PME2.naborDo)}
       </h1>
       <p class="font-body text-slate-600 text-base leading-relaxed mb-8">
-        Przydomowe Magazyny Energii (część 2) to następca programu Mój Prąd — dotacja do magazynu
-        energii, magazynu ciepła i premii za sprzęt europejski dla właścicieli instalacji
-        fotowoltaicznych. Poniżej rzeczowe odpowiedzi na najważniejsze pytania, bez marketingowego
-        napuszenia — ta strona ma Ci pomóc zdecydować, zanim zadzwonisz do handlowca.
+        Przydomowe Magazyny Energii (część 2) to program NFOŚiGW, który dopłaca do magazynu energii
+        przy istniejącej fotowoltaice. Poniżej najważniejsze zasady w skrócie, bez obietnic bez pokrycia.
+        Ta strona ma Ci pomóc sprawdzić, czy i ile dostaniesz, zanim zaczniesz zbierać oferty.
       </p>
 
-      <!-- Status naboru -->
-      <div class={`rounded-2xl border p-6 sm:p-8 mb-8 ${statusOpis.kolor}`}>
-        <p class="font-heading font-bold text-lg mb-2">{statusOpis.etykieta}</p>
-        <p class="font-body text-sm leading-relaxed">{statusOpis.tresc}</p>
+      <div class="rounded-2xl border p-6 sm:p-8 mb-8 bg-brand-light text-brand-secondary border-brand-primary/30">
+        <p class="font-heading font-bold text-lg mb-2">Nabór trwa</p>
+        <p class="font-body text-sm leading-relaxed">
+          Wnioski są przyjmowane od {dataPL(PME2.naborOd)} do {dataPL(PME2.naborDo)} w Generatorze Wniosków
+          o Dofinansowanie (GWD). Do {dataPL(w.stanNa)} złożono {w.wnioski.toLocaleString('pl-PL')} wnioski
+          na ponad {w.kwotaMlnZl} mln zł, czyli {w.procentBudzetu.toLocaleString('pl-PL')}% budżetu programu.
+        </p>
       </div>
 
-      <!-- Konkretne odpowiedzi -->
       <div class="bg-white rounded-2xl border border-stone-200 shadow-sm divide-y divide-stone-100 mb-8">
         {faqItems.map((item, i) => (
           <div class="p-6 sm:p-8">
@@ -114,48 +112,55 @@ const faqSchema = {
         ))}
       </div>
 
-      <!-- Tabelka rozbicia kwoty -->
       <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 sm:p-8 mb-8">
-        <h2 class="font-heading font-bold text-lg text-brand-dark mb-4">Rozbicie maksymalnej kwoty</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <tbody>
-              <tr class="border-b border-stone-100">
-                <td class="py-3 font-body text-slate-600">Magazyn energii (do {PME2.stawkaMagazynEnergiiZaKWh} zł/kWh)</td>
-                <td class="py-3 font-body text-right font-semibold text-brand-dark">{PME2.skladowe.magazynEnergii.toLocaleString('pl-PL')} zł</td>
-              </tr>
-              <tr class="border-b border-stone-100">
-                <td class="py-3 font-body text-slate-600">Premia za sprzęt produkcji europejskiej</td>
-                <td class="py-3 font-body text-right font-semibold text-brand-dark">{PME2.skladowe.premiaSprzetEuropejski.toLocaleString('pl-PL')} zł</td>
-              </tr>
-              <tr class="border-b border-stone-100">
-                <td class="py-3 font-body text-slate-600">Magazyn ciepła (min. {PME2.minPojemnoscMagazynuCieplaDm3} dm³, nośnik woda)</td>
-                <td class="py-3 font-body text-right font-semibold text-brand-dark">{PME2.skladowe.magazynCiepla.toLocaleString('pl-PL')} zł</td>
-              </tr>
-              <tr>
-                <td class="py-3 font-heading font-bold text-brand-dark">Razem maksymalnie na PPE</td>
-                <td class="py-3 font-heading text-right font-extrabold text-brand-primary text-lg">{PME2.maxDotacja.toLocaleString('pl-PL')} zł</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <h2 class="font-heading font-bold text-lg text-brand-dark mb-4">Maksymalna dotacja do magazynu energii</h2>
+        <table class="w-full text-sm">
+          <tbody>
+            <tr class="border-b border-stone-100">
+              <td class="py-3 font-body text-slate-600">Magazyn energii, net-billing (do {PME2.stawkaZaKWh} zł za 1 kWh)</td>
+              <td class="py-3 font-body text-right font-semibold text-brand-dark">{zl(PME2.limitNetBilling)}</td>
+            </tr>
+            <tr class="border-b border-stone-100">
+              <td class="py-3 font-body text-slate-600">Magazyn albo falownik hybrydowy wyprodukowany w UE</td>
+              <td class="py-3 font-body text-right font-semibold text-brand-dark">{zl(PME2.premiaUE)}</td>
+            </tr>
+            <tr>
+              <td class="py-3 font-heading font-bold text-brand-dark">Razem maksymalnie</td>
+              <td class="py-3 font-heading text-right font-extrabold text-brand-primary text-lg">{zl(PME2.maxMagazynEnergii)}</td>
+            </tr>
+          </tbody>
+        </table>
         <p class="font-body text-xs text-slate-500 mt-4">
-          Zawsze do {PME2.procentKosztow * 100}% kosztów kwalifikowanych poniesionych od {new Date(PME2.kosztyKwalifikowaneOd).toLocaleDateString('pl-PL')} — nawet jeśli suma składowych jest wyższa, dotacja nie przekroczy tego limitu.
+          Zawsze do {PME2.procentKosztow * 100}% ceny magazynu. Przy net-meteringu limit na magazyn to {zl(PME2.limitNetMetering)}.
+          Koszty liczą się od {dataPL(PME2.kosztyOd)}.
         </p>
       </div>
 
       <p class="font-body text-sm text-slate-600 mb-12">
-        To skrót najważniejszych zasad, nie regulamin programu. Pełne, wiążące warunki znajdziesz
-        na oficjalnej stronie rządowej:
+        To skrót najważniejszych zasad, nie regulamin programu. Pełne, wiążące warunki są na oficjalnej stronie programu:
         {' '}
-        <a href={PME2.zrodloUrl} target="_blank" rel="noopener noreferrer" class="text-brand-primary underline hover:no-underline">
-          {PME2.zrodloUrl}
-        </a>
+        <a href={PME2.zrodloUrl} target="_blank" rel="noopener noreferrer" class="text-brand-primary underline hover:no-underline">przydomowemagazyny.gov.pl</a>
       </p>
     </div>
 
     <KalkulatorDotacji />
-    <FormularzPowiadomienie />
+
+    <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+      <div class="rounded-3xl bg-brand-dark text-white p-8 sm:p-10">
+        <h2 class="font-heading font-extrabold text-2xl sm:text-3xl mb-3">Policzymy to dla Twojego domu</h2>
+        <p class="font-body text-white/70 mb-6">
+          Dobierzemy magazyn pod warunki programu, zamontujemy go własną ekipą i przygotujemy komplet dokumentów do wniosku.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <a href="/#kontakt" class="inline-flex items-center justify-center px-6 py-3.5 bg-brand-primary hover:bg-brand-primary-dark text-white font-heading font-semibold text-sm rounded-xl transition-all">
+            Bezpłatna wycena magazynu
+          </a>
+          <a href="tel:+48600134678" class="inline-flex items-center justify-center px-6 py-3.5 border border-white/30 hover:bg-white/10 text-white font-heading font-semibold text-sm rounded-xl transition-all">
+            Zadzwoń: 600 134 678
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <Footer />
