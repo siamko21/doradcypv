@@ -5,7 +5,8 @@
 // Po wysłaniu: /co-dalej?e=<eventID>.
 // Źródło wizyty (UTM, fbclid, gclid) zapisujemy w sessionStorage tylko po zgodzie na cookies;
 // bez zgody bierzemy je z adresu bieżącej strony w chwili wysłania.
-import { FIRMA, ODDZWONIENIE_H, DNI_WOLNE } from '../config/firma';
+import { FIRMA } from '../config/firma';
+import Oddzwonienie from './Oddzwonienie.astro';
 
 // Ten sam adres obsługuje wysyłkę bez JavaScriptu (zwykły POST formularza).
 const WEBHOOK = 'https://siamko21.app.n8n.cloud/webhook/doradcypv-wycena';
@@ -33,7 +34,7 @@ const pola = [
       </p>
       <p class="mt-8 flex items-start gap-3 rounded-2xl bg-krem-jasny/[0.07] p-4 ring-1 ring-krem-jasny/10">
         <svg viewBox="0 0 24 24" class="mt-0.5 h-5 w-5 shrink-0 text-szalwia-jasna" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>
-        <span id="oddzwonienie" class="leading-relaxed">W dni robocze oddzwaniamy w ciągu {ODDZWONIENIE_H} godzin.</span>
+        <Oddzwonienie class="leading-relaxed" />
       </p>
       <div class="mt-10 border-t linia-jasna pt-8">
         <p class="text-sm text-krem-jasny/60">Wolisz zadzwonić?</p>
@@ -119,26 +120,6 @@ const pola = [
     </div>
   </div>
 </section>
-
-<script define:vars={{ DNI_WOLNE, ODDZWONIENIE_H }} is:inline>
-  // Komunikat o oddzwonieniu w dni wolne (święta, weekendy, dni bez dyżuru).
-  (function () {
-    var el = document.getElementById('oddzwonienie');
-    if (!el) return;
-    var fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' });
-    function iso(d) { return fmt.format(d); }
-    function wolny(d) {
-      var dzien = new Date(iso(d) + 'T12:00:00Z').getUTCDay();
-      return dzien === 0 || dzien === 6 || DNI_WOLNE.indexOf(iso(d)) >= 0;
-    }
-    var teraz = new Date();
-    if (!wolny(teraz)) return;
-    var d = new Date(teraz.getTime());
-    for (var i = 0; i < 14 && wolny(d); i++) d = new Date(d.getTime() + 86400000);
-    var nazwa = new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', weekday: 'long', day: 'numeric', month: 'long' }).format(d);
-    el.textContent = 'Najbliższy termin oddzwonienia: ' + nazwa + '. Zwykle w dni robocze oddzwaniamy w ciągu ' + ODDZWONIENIE_H + ' godzin.';
-  })();
-</script>
 
 <script>
   const ZRODLO_KLUCZ = 'dpv-zrodlo';

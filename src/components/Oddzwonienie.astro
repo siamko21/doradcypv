@@ -1,0 +1,33 @@
+---
+// Obietnica oddzwonienia. W dni bez oddzwaniania (weekend, święta, DNI_WOLNE z config/firma.ts) skrypt podmienia
+// tekst na najbliższy termin, np. przed świętami "poniedziałek, 28 grudnia". Jeden skrypt obsługuje wszystkie wystąpienia.
+import { ODDZWONIENIE_H } from '../config/firma';
+
+interface Props {
+  as?: 'p' | 'span';
+  class?: string;
+}
+const { as: Tag = 'span', class: klasa } = Astro.props;
+---
+
+<Tag class={klasa} data-oddzwonienie>W dni robocze oddzwaniamy w ciągu {ODDZWONIENIE_H} godzin.</Tag>
+
+<script>
+  import { DNI_WOLNE, ODDZWONIENIE_H } from '../config/firma';
+
+  const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const wolny = (d: Date) => {
+    const iso = fmt.format(d);
+    const dzien = new Date(`${iso}T12:00:00Z`).getUTCDay();
+    return dzien === 0 || dzien === 6 || (DNI_WOLNE as readonly string[]).includes(iso);
+  };
+
+  const teraz = new Date();
+  if (wolny(teraz)) {
+    let d = teraz;
+    for (let i = 0; i < 14 && wolny(d); i++) d = new Date(d.getTime() + 86_400_000);
+    const nazwa = new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+    const tekst = `Najbliższy termin oddzwonienia: ${nazwa}. Zwykle w dni robocze oddzwaniamy w ciągu ${ODDZWONIENIE_H} godzin.`;
+    document.querySelectorAll('[data-oddzwonienie]').forEach((el) => (el.textContent = tekst));
+  }
+</script>

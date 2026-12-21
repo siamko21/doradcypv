@@ -2,7 +2,7 @@
 import ObrazAI from './ObrazAI.astro';
 import dom from '../assets/ai/dom_wieczor.jpg';
 import { PME2, zl } from '../config/dotacje';
-import { ODDZWONIENIE_H } from '../config/firma';
+import Oddzwonienie from './Oddzwonienie.astro';
 
 const fakty = [
   { liczba: `do ${zl(PME2.maxMagazynEnergii)}`, opis: 'dotacji na magazyn z programu PME2', pieniadze: true },
@@ -36,7 +36,7 @@ const fakty = [
         <a href="#wycena" class="btn btn-jasny">Bezpłatna wycena</a>
         <a href="#kalkulator" class="btn btn-obrys-jasny">Policz swoją dotację</a>
       </div>
-      <p class="mt-5 text-sm text-krem-jasny/60">W dni robocze oddzwaniamy w ciągu {ODDZWONIENIE_H} godzin.</p>
+      <Oddzwonienie as="p" class="mt-5 text-sm text-krem-jasny/60" />
     </div>
   </div>
 
