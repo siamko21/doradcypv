@@ -24,9 +24,10 @@ export const WOJEWODZTWA = [
 // Obietnica czasu oddzwonienia potwierdzona przez Rafała 20.12.2026 ("do utrzymania").
 export const ODDZWONIENIE_H = 2;
 
-// Dni wolne (święta ustawowe + dni bez dyżuru wg Rafała), do komunikatu o oddzwonieniu.
+// Dni bez oddzwaniania (święta ustawowe + dni bez dyżuru wg Rafała), do komunikatu o oddzwonieniu.
+// 21-23.12.2026: przed świętami oddzwaniamy dopiero od 28.12 (Rafał 20.12, tak samo podziękowanie w formularzu C).
 export const DNI_WOLNE = [
-  '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-31',
+  '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-31',
   '2027-01-01', '2027-01-06', '2027-03-28', '2027-03-29', '2027-05-01', '2027-05-03',
   '2027-05-16', '2027-05-27', '2027-08-15', '2027-11-01', '2027-11-11',
   '2027-12-24', '2027-12-25', '2027-12-26',

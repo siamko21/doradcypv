@@ -136,7 +136,7 @@ const pola = [
     var d = new Date(teraz.getTime());
     for (var i = 0; i < 14 && wolny(d); i++) d = new Date(d.getTime() + 86400000);
     var nazwa = new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', weekday: 'long', day: 'numeric', month: 'long' }).format(d);
-    el.textContent = 'Dziś nie pracujemy. Oddzwonimy w najbliższy dzień roboczy: ' + nazwa + '. W dni robocze oddzwaniamy w ciągu ' + ODDZWONIENIE_H + ' godzin.';
+    el.textContent = 'Najbliższy termin oddzwonienia: ' + nazwa + '. Zwykle w dni robocze oddzwaniamy w ciągu ' + ODDZWONIENIE_H + ' godzin.';
   })();
 </script>
 
