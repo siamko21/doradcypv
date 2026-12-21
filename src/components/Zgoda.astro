@@ -1,0 +1,68 @@
+---
+// Baner zgody + piksel Meta (wzorzec: Consent.astro ze strony MaszTo).
+// Piksel to cookie marketingowe: ładuje się DOPIERO po "Akceptuję". Bez zgody nie ma
+// ani jednego żądania do Facebooka. Wybór siedzi w localStorage ("dpv-zgoda").
+// Strona /co-dalej dostaje ?e=<eventID> z formularza i wtedy zgłaszamy Lead z tym
+// samym eventID, który n8n dostaje w zgłoszeniu (pod deduplikację z Conversions API).
+const pixelId = '2077225966172621';
+---
+<div
+  id="zgoda"
+  class="fixed z-[70] hidden inset-x-3 bottom-3 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:max-w-[26rem] rounded-2xl bg-las-gleboki text-krem-jasny shadow-2xl ring-1 ring-white/10"
+  role="dialog"
+  aria-labelledby="zgoda-tytul"
+  aria-describedby="zgoda-opis"
+>
+  <div class="p-5">
+    <p id="zgoda-tytul" class="font-heading font-semibold text-base">Pliki cookies</p>
+    <p id="zgoda-opis" class="mt-1.5 text-sm leading-relaxed text-krem-jasny/75">
+      Używamy cookies Mety do mierzenia skuteczności reklam. Możesz je odrzucić, a strona będzie działać tak samo.
+      <a href="/polityka-prywatnosci#cookies" class="underline underline-offset-2 hover:text-krem-jasny">Szczegóły</a>
+    </p>
+    <div class="mt-4 grid grid-cols-2 gap-2.5">
+      <button type="button" id="zgoda-nie" class="btn btn-obrys-jasny py-3 text-[0.9375rem]">Odrzucam</button>
+      <button type="button" id="zgoda-tak" class="btn btn-jasny py-3 text-[0.9375rem]">Akceptuję</button>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ pixelId }}>
+  (function () {
+    var KLUCZ = 'dpv-zgoda';
+    var baner = document.getElementById('zgoda');
+    function wybor() {
+      try { return localStorage.getItem(KLUCZ); } catch (e) { return null; }
+    }
+    function zapisz(v) {
+      try { localStorage.setItem(KLUCZ, v); } catch (e) {}
+    }
+    function zaladujPiksel() {
+      if (window.fbq) return;
+      !(function (f, b, e, v, n, t, s) {
+        if (f.fbq) return;
+        n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+        if (!f._fbq) f._fbq = n;
+        n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = [];
+        t = b.createElement(e); t.async = !0; t.src = v;
+        s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+      })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('init', pixelId);
+      window.fbq('track', 'PageView');
+      var eid = new URLSearchParams(location.search).get('e');
+      if (eid && location.pathname.indexOf('/co-dalej') === 0) {
+        window.fbq('track', 'Lead', {}, { eventID: eid });
+      }
+    }
+    window.dpvZgoda = {
+      jest: function () { return wybor() === 'tak'; },
+      tak: function () { zapisz('tak'); baner && baner.classList.add('hidden'); zaladujPiksel(); document.dispatchEvent(new CustomEvent('dpv-zgoda')); },
+      nie: function () { zapisz('nie'); baner && baner.classList.add('hidden'); },
+      pokaz: function () { baner && baner.classList.remove('hidden'); },
+    };
+    var w = wybor();
+    if (w === 'tak') zaladujPiksel();
+    else if (w !== 'nie' && baner) baner.classList.remove('hidden');
+    document.getElementById('zgoda-tak').addEventListener('click', window.dpvZgoda.tak);
+    document.getElementById('zgoda-nie').addEventListener('click', window.dpvZgoda.nie);
+  })();
+</script>

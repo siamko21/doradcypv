@@ -7,7 +7,8 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://doradcypv.pl',
-  integrations: [sitemap()],
+  // strony z noindex (po wysłaniu formularza, 404) nie trafiają do mapy strony
+  integrations: [sitemap({ filter: (page) => !/\/(co-dalej|404)\/?$/.test(page) })],
   vite: {
     plugins: [tailwindcss()]
   }

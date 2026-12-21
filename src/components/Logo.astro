@@ -1,0 +1,17 @@
+---
+// Znak DoradcyPV przerysowany wektorowo z public/logo.png (dwa domy i błyskawica).
+// Kolory z CSS: --logo-a (dom szałwiowy), --logo-b (dom grafitowy), żeby nawigacja
+// mogła przełączać wersję jasną i ciemną bez podmiany pliku.
+interface Props {
+  class?: string;
+  napis?: boolean;
+}
+const { class: klasa = '', napis = true } = Astro.props;
+---
+<span class={`inline-flex items-center gap-2.5 ${klasa}`}>
+  <svg viewBox="0 0 100 64.2" class="h-[1.45em] w-auto shrink-0" aria-hidden="true">
+    <path fill="var(--logo-a, #7B8B6F)" d="M49.3 0 61.1 8.1 40.9 23.6 58.1 34.1 23.8 64.2 10.1 64.2 10 34.3 0 33.8Z" />
+    <path fill="var(--logo-b, #3D3D3D)" d="M75.9 17.9 100 34 90.2 34.2 90.2 64.2 23.9 64.2 80.2 32.4 68.1 23.4Z" />
+  </svg>
+  {napis && <span class="font-heading font-semibold tracking-[-0.02em]">Doradcy<span class="font-bold">PV</span></span>}
+</span>

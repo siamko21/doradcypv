@@ -2,21 +2,31 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
-import Benefits from '../components/Benefits.astro';
-import HowItWorks from '../components/HowItWorks.astro';
-import Offer from '../components/Offer.astro';
+import DwaDomy from '../components/DwaDomy.astro';
+import Dotacja from '../components/Dotacja.astro';
+import Magazyny from '../components/Magazyny.astro';
+import TrzyPytania from '../components/TrzyPytania.astro';
+import Kroki from '../components/Kroki.astro';
 import Region from '../components/Region.astro';
 import Faq from '../components/Faq.astro';
+import Wycena from '../components/Wycena.astro';
 import Footer from '../components/Footer.astro';
+import MobilnyPasek from '../components/MobilnyPasek.astro';
 ---
 
-<BaseLayout>
-  <Nav />
-  <Hero />
-  <Benefits />
-  <HowItWorks />
-  <Offer />
-  <Region />
-  <Faq />
+<BaseLayout canonicalPath="/">
+  <Nav nadHero />
+  <main id="tresc">
+    <Hero />
+    <DwaDomy />
+    <Dotacja />
+    <Magazyny />
+    <TrzyPytania />
+    <Kroki />
+    <Region />
+    <Faq />
+    <Wycena />
+  </main>
   <Footer />
+  <MobilnyPasek />
 </BaseLayout>

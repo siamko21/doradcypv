@@ -1,307 +1,413 @@
 ---
+// Treść na podstawie szkicu działu prawnego MaszTo.AI (klienci/projekt-fotowoltaika/memory/polityka-prywatnosci-2026-12-20.md),
+// dopasowana do faktycznego przepływu danych (stan 21.12.2026): formularz -> n8n -> arkusz CRM, Telegram i panel CRM;
+// piksel Meta tylko po zgodzie (z automatycznym dopasowaniem); CAPI tylko dla zgłoszeń z formularzy w reklamach Meta.
+// Przy każdej zmianie przepływu danych zaktualizuj ten tekst i datę.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import { FIRMA, WOJEWODZTWA } from '../config/firma';
+
+const AKTUALIZACJA = 'grudzień 2026';
+const mail = FIRMA.email;
+const tel = FIRMA.telefonCzytelny;
+const wojewodztwa = WOJEWODZTWA.map((w) => w.nazwa).join(', ');
+
+const spis = [
+  { id: 'administrator', t: 'Kto jest administratorem' },
+  { id: 'dane', t: 'Jakie dane zbieramy' },
+  { id: 'cele', t: 'Cele, podstawy i okresy' },
+  { id: 'odbiorcy', t: 'Komu przekazujemy dane' },
+  { id: 'poza-eog', t: 'Dane poza EOG' },
+  { id: 'prawa', t: 'Twoje prawa' },
+  { id: 'zgody', t: 'Jak cofnąć zgodę' },
+  { id: 'cookies', t: 'Cookies i pamięć przeglądarki' },
+  { id: 'inne', t: 'Podanie danych i decyzje' },
+  { id: 'zmiany', t: 'Zmiany polityki' },
+];
+
+const zrodla = [
+  {
+    t: 'Z formularza wyceny na tej stronie',
+    o: 'Imię, numer telefonu, adres e-mail i kod pocztowy. Odpowiedzi o instalacji: czy masz fotowoltaikę i magazyn energii, jaka jest moc paneli i ile płacisz za prąd (w przedziałach) oraz kiedy chcesz montaż. Do tego informacja, że zgadzasz się na kontakt w sprawie wyceny.',
+  },
+  {
+    t: 'Z kalkulatora dotacji',
+    o: 'Tylko jeśli dołączysz wynik do zgłoszenia: moc paneli, pojemność magazynu, sposób rozliczenia z siecią, informacja o sprzęcie z UE, cena z oferty (jeśli ją wpiszesz) i szacowana dotacja.',
+  },
+  {
+    t: 'Skąd trafiasz na stronę',
+    o: 'Parametry UTM z adresu strony (np. nazwa kampanii), identyfikatory kliknięcia fbclid (reklamy Facebooka i Instagrama) i gclid (reklamy Google), jeśli są w adresie, adres strony wejścia i strony, z której przychodzisz, oraz losowy identyfikator zgłoszenia. W arkuszu zgłoszeń zapisujemy z tego tylko krótki opis źródła (np. „reklama Meta” albo „Google”) i nazwę kampanii.',
+  },
+  {
+    t: 'Z formularza w reklamie na Facebooku lub Instagramie',
+    o: 'Jeśli zostawisz dane w formularzu wyświetlanym w samej reklamie, wpisujesz je w oknie Meta, a Meta przekazuje nam: imię, telefon, adres e-mail, kod pocztowy i odpowiedzi na pytania z formularza (np. o instalację, rachunek za prąd i termin montażu).',
+  },
+  {
+    t: 'Nasze notatki',
+    o: 'Do zgłoszenia dopisujemy jego status (np. nowy kontakt, oferta wysłana, oferta omówiona, rezygnacja, umowa) i krótkie notatki z rozmów.',
+  },
+  {
+    t: 'Dane techniczne',
+    o: 'Gdy otwierasz stronę, dostawca hostingu przetwarza podstawowe dane techniczne wizyty, np. adres IP i typ przeglądarki.',
+  },
+];
+
+const cele = [
+  {
+    nr: '3.1',
+    t: 'Kontakt, wycena i odpowiedź na zapytanie',
+    co: 'Oddzwaniamy albo piszemy, przygotowujemy i wysyłamy wycenę, omawiamy ofertę. Zgłoszenie trafia do naszego arkusza zgłoszeń (CRM), do panelu, w którym je obsługujemy, i jako powiadomienie do doradców.',
+    podstawa: 'Art. 6 ust. 1 lit. b RODO: działania na Twoje żądanie przed ewentualnym zawarciem umowy. Zgoda zaznaczona w formularzu dotyczy kontaktu telefonicznego i e-mailowego w sprawie Twojego zapytania. Możesz ją cofnąć w każdej chwili.',
+    okres: 'Jeśli nie zawrzemy umowy: 12 miesięcy od ostatniego kontaktu. Wiele osób wraca do oferty po kilku tygodniach lub miesiącach, np. po porównaniu ofert, i nie chcemy wtedy prosić o ponowne wypełnianie formularza. Możesz poprosić o wcześniejsze usunięcie danych.',
+  },
+  {
+    nr: '3.2',
+    t: 'Umowa, rozliczenia i gwarancja',
+    co: 'Jeśli zdecydujesz się na montaż, przetwarzamy dane potrzebne do przygotowania i wykonania umowy, pomocy przy wniosku o dotację, rozliczeń i obsługi gwarancji.',
+    podstawa: 'Art. 6 ust. 1 lit. b RODO (umowa) oraz art. 6 ust. 1 lit. c RODO (obowiązki z przepisów, np. podatkowych i rachunkowych).',
+    okres: 'Przez czas trwania umowy, gwarancji i rękojmi, a potem do przedawnienia roszczeń. Dokumenty księgowe przechowujemy 5 lat od końca roku podatkowego, którego dotyczą.',
+  },
+  {
+    nr: '3.3',
+    t: 'Piksel Meta: mierzenie skuteczności reklam',
+    co: 'Jeśli wybierzesz „Akceptuję” w banerze cookies, ładujemy na stronie piksel Meta (Facebook i Instagram). Przekazuje on Mecie informacje o zdarzeniach: otwarcie strony (PageView), wysłanie formularza (Lead, z losowym identyfikatorem zgłoszenia) i użycie kalkulatora (kalkulator_uzyty). Meta otrzymuje przy tym m.in. identyfikatory przeglądarki, adres IP i informacje o przeglądarce. Piksel ma włączone automatyczne dopasowanie, więc może też przekazać Mecie zahashowane (zamienione jednokierunkowo na ciąg znaków) dane wpisane w formularzu, np. e-mail, telefon, imię i kod pocztowy. Meta może powiązać te informacje z Twoim kontem na Facebooku lub Instagramie.',
+    podstawa: 'Twoja zgoda (art. 6 ust. 1 lit. a RODO oraz art. 399 Prawa komunikacji elektronicznej). Bez zgody piksel nie jest w ogóle ładowany.',
+    okres: 'Do cofnięcia zgody. Pliki cookies piksela wygasają zwykle po 90 dniach (tabela w punkcie 8). Dalsze przechowywanie danych przez Metę podlega zasadom Meta.',
+  },
+  {
+    nr: '3.4',
+    t: 'Status zgłoszenia z formularza w reklamie Meta',
+    co: 'Dotyczy tylko zgłoszeń z formularzy w reklamach na Facebooku i Instagramie. Przekazujemy Mecie (przez Conversions API) informację o etapie zgłoszenia, np. oferta wysłana, oferta omówiona, rezygnacja albo umowa. Razem z nią wysyłamy identyfikator zgłoszenia nadany przez Metę oraz zahashowane adres e-mail, numer telefonu, imię i kod pocztowy. Hash nie jest pełną anonimizacją: Meta może porównać go ze swoimi danymi. Nie przekazujemy treści rozmów ani notatek. Zgłoszeń wysłanych formularzem na tej stronie nie przekazujemy w ten sposób.',
+    podstawa: 'Nasz prawnie uzasadniony interes, czyli ocena i poprawa skuteczności własnych reklam (art. 6 ust. 1 lit. f RODO). Możesz się sprzeciwić: napisz do nas, a przestaniemy przekazywać informacje o Twoim zgłoszeniu.',
+    okres: 'U nas tak długo jak zgłoszenie (punkt 3.1 lub 3.2). Po stronie Meta według jej zasad.',
+  },
+  {
+    nr: '3.5',
+    t: 'Statystyka: skąd przychodzą zgłoszenia',
+    co: 'Dołączamy do zgłoszenia informacje o źródle wizyty (punkt 2), żeby widzieć, który kanał albo reklama je przyniosły, i oceniać koszt i jakość zgłoszeń. Jeśli wybierzesz „Akceptuję”, zapamiętujemy je w pamięci przeglądarki (sessionStorage) do końca wizyty, żeby nie zginęły przy przechodzeniu między podstronami. Bez zgody niczego nie zapisujemy w przeglądarce: odczytujemy je tylko z adresu strony w chwili wysłania formularza.',
+    podstawa: 'Nasz prawnie uzasadniony interes, czyli ocena skuteczności własnych działań reklamowych (art. 6 ust. 1 lit. f RODO). Zapis w pamięci przeglądarki tylko na podstawie zgody. Możesz się sprzeciwić.',
+    okres: 'Tak długo jak zgłoszenie. W przeglądarce do zamknięcia karty.',
+  },
+  {
+    nr: '3.6',
+    t: 'Obrona roszczeń i wykazanie zgody',
+    co: 'Przechowujemy dane i historię kontaktu, żeby móc dochodzić roszczeń albo bronić się przed nimi i wykazać, kiedy i na jakiej podstawie się kontaktowaliśmy.',
+    podstawa: 'Art. 6 ust. 1 lit. f RODO (nasz prawnie uzasadniony interes).',
+    okres: 'Przy zapytaniu bez umowy jak w punkcie 3.1. Przy umowie do przedawnienia roszczeń.',
+  },
+  {
+    nr: '3.7',
+    t: 'Działanie i bezpieczeństwo strony',
+    co: 'Dostawca hostingu przetwarza dane techniczne wizyty (np. adres IP), żeby strona działała i była chroniona przed atakami.',
+    podstawa: 'Art. 6 ust. 1 lit. f RODO (nasz prawnie uzasadniony interes w sprawnym i bezpiecznym działaniu strony).',
+    okres: 'Tyle, ile potrzeba do działania i zabezpieczenia strony, według zasad dostawcy hostingu.',
+  },
+];
+
+const powierzamy = [
+  { n: 'n8n GmbH (Niemcy)', o: 'Narzędzie n8n Cloud odbiera zgłoszenie z formularza i przekazuje je do arkusza, panelu i powiadomień. Sam kod pocztowy, bez innych danych, sprawdza w publicznej bazie kodów pocztowych, żeby dopisać województwo.' },
+  { n: 'Google Ireland Limited i Google LLC', o: 'Arkusz Google Sheets, w którym prowadzimy zgłoszenia (CRM).' },
+  { n: 'Cloudflare, Inc. (USA)', o: 'Hosting strony i panelu do obsługi zgłoszeń, ochrona przed atakami.' },
+  { n: 'MaszTo.AI (Niderlandy)', o: 'Techniczna obsługa strony, automatyzacji i reklam.' },
+];
+const wlasneZasady = [
+  { n: 'Telegram', o: 'Komunikator, w którym doradcy dostają powiadomienia o nowych zgłoszeniach.' },
+  { n: 'Meta Platforms Ireland Limited (Irlandia)', o: 'Piksel Meta (po Twojej zgodzie), formularze w reklamach Facebooka i Instagrama oraz status zgłoszeń z tych formularzy (punkt 3.4). Za zbieranie i przekazanie danych z piksela odpowiadamy razem z Metą, dalej Meta przetwarza je na własnych zasadach.' },
+];
+
+const prawa = [
+  'dostęp do danych i otrzymanie ich kopii,',
+  'sprostowanie danych,',
+  'usunięcie danych,',
+  'ograniczenie przetwarzania,',
+  'sprzeciw wobec przetwarzania na podstawie naszego prawnie uzasadnionego interesu (punkty 3.4 do 3.7). Po sprzeciwie przestajemy przetwarzać dane w tym celu, chyba że mamy ważne, prawnie uzasadnione podstawy, które przeważają nad Twoimi interesami, albo dane są potrzebne do dochodzenia roszczeń lub obrony przed nimi,',
+  'przenoszenie danych, które przetwarzamy na podstawie zgody albo umowy,',
+  'cofnięcie zgody w każdej chwili, bez wpływu na zgodność z prawem przetwarzania przed jej cofnięciem.',
+];
+
+const cookies = [
+  { n: 'dpv-zgoda', typ: 'pamięć przeglądarki (localStorage)', cel: 'Zapamiętuje wybór z banera („Akceptuję” albo „Odrzucam”), żeby nie pytać przy każdej wizycie.', czas: 'Do zmiany wyboru albo wyczyszczenia danych przeglądarki', podstawa: 'Niezbędne, bez zgody' },
+  { n: 'dpv-zrodlo', typ: 'pamięć przeglądarki (sessionStorage)', cel: 'Zapamiętuje źródło wizyty (UTM, fbclid, gclid, strona wejścia i odsyłająca), żeby dołączyć je do zgłoszenia.', czas: 'Do zamknięcia karty', podstawa: 'Zgoda' },
+  { n: 'Piksel Meta', typ: 'skrypt Meta', cel: 'Zdarzenia PageView, Lead i kalkulator_uzyty, z automatycznym dopasowaniem (punkt 3.3).', czas: 'Ładowany tylko po zgodzie', podstawa: 'Zgoda' },
+  { n: '_fbp', typ: 'cookie Meta', cel: 'Identyfikator przeglądarki do pomiaru reklam.', czas: 'Do 90 dni', podstawa: 'Zgoda' },
+  { n: '_fbc', typ: 'cookie Meta', cel: 'Identyfikator kliknięcia w reklamę (fbclid), jeśli wchodzisz z reklamy.', czas: 'Do 90 dni', podstawa: 'Zgoda' },
+  { n: 'Inne identyfikatory Meta (np. fr)', typ: 'cookies Meta', cel: 'Ustawiane przez Metę w związku z działaniem piksela.', czas: 'Według zasad Meta, zwykle do 90 dni', podstawa: 'Zgoda' },
+];
+
+const link = 'font-medium text-las underline underline-offset-2 hover:text-szalwia-ciemna';
 ---
 
 <BaseLayout
-  title="Polityka Prywatności — DoradcyPV"
-  description="Polityka prywatności i ochrony danych osobowych DoradcyPV. Dowiedz się, jak przetwarzamy Twoje dane."
+  title="Polityka prywatności i plików cookies - DoradcyPV"
+  description="Jakie dane zbiera DoradcyPV, po co, komu je przekazuje i jak możesz nimi zarządzać. Piksel Meta tylko po Twojej zgodzie."
+  canonicalPath="/polityka-prywatnosci"
 >
   <Nav />
 
-  <main class="min-h-screen bg-gray-50 pt-24 pb-20">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-
-      <!-- Header -->
-      <div class="mb-10">
-        <a href="/" class="inline-flex items-center gap-2 text-brand-primary font-body text-sm font-medium hover:text-brand-secondary transition-colors mb-6">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-          </svg>
-          Wróć na stronę główną
-        </a>
-        <h1 class="font-heading font-extrabold text-3xl sm:text-4xl text-brand-dark mb-3">
-          Polityka prywatności
-        </h1>
-        <p class="font-body text-slate-500 text-sm">
-          Ostatnia aktualizacja: marzec 2026
-        </p>
+  <main id="tresc">
+    <header class="bg-las pb-16 pt-36 text-krem-jasny lg:pb-20 lg:pt-44">
+      <div class="kontener">
+        <nav aria-label="Okruszki" class="text-sm text-krem-jasny/60">
+          <a href="/" class="hover:text-krem-jasny">Strona główna</a> <span class="mx-2">/</span> <span>Polityka prywatności</span>
+        </nav>
+        <p class="eyebrow eyebrow-jasny mt-10">Aktualizacja: {AKTUALIZACJA}</p>
+        <h1 class="naglowek-xl mt-6 max-w-[18ch]">Polityka prywatności i plików cookies</h1>
+        <div class="mt-10 grid gap-10 lg:grid-cols-12">
+          <p class="lead text-krem-jasny/75 lg:col-span-6">
+            Ta strona służy do jednego: żeby można było poprosić nas o wycenę magazynu energii. Poniżej prostym językiem
+            opisujemy, jakie dane zbieramy, po co, komu je przekazujemy i jak możesz nimi zarządzać. Nie sprzedajemy Twoich danych.
+          </p>
+          <dl class="grid gap-6 border-t linia-jasna pt-6 sm:grid-cols-2 lg:col-span-5 lg:col-start-8">
+            <div>
+              <dt class="text-sm text-krem-jasny/60">Administrator</dt>
+              <dd class="mt-1 text-krem-jasny/90">{FIRMA.nazwaPrawna} ({FIRMA.marka})</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-krem-jasny/60">Sprawy danych osobowych</dt>
+              <dd class="mt-1"><a href={`mailto:${mail}`} class="text-krem-jasny underline underline-offset-2 hover:text-szalwia-jasna">{mail}</a></dd>
+            </div>
+          </dl>
+        </div>
       </div>
+    </header>
 
-      <!-- Content card -->
-      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm divide-y divide-stone-100">
+    <div class="kontener grid gap-12 py-16 lg:grid-cols-12 lg:gap-16 lg:py-24">
+      <aside class="lg:col-span-3">
+        <nav aria-label="Spis treści" class="lg:sticky lg:top-28">
+          <p class="eyebrow">Spis treści</p>
+          <ol class="mt-5 grid gap-1 text-[0.95rem] sm:grid-cols-2 lg:grid-cols-1">
+            {spis.map((s, i) => (
+              <li>
+                <a href={`#${s.id}`} class="flex gap-3 rounded-lg py-1.5 text-atrament/70 transition-colors hover:text-las">
+                  <span class="w-5 shrink-0 text-szalwia-ciemna liczby">{i + 1}</span>{s.t}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </aside>
 
-        <!-- 1. Administrator -->
-        <div class="p-6 sm:p-8">
-          <h2 class="font-heading font-bold text-lg text-brand-dark mb-3 flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-7 h-7 bg-brand-light text-brand-primary rounded-full text-sm font-bold">1</span>
-            Administrator danych osobowych
-          </h2>
-          <p class="font-body text-slate-600 text-sm leading-relaxed">
-            Administratorem Twoich danych osobowych jest <strong class="text-brand-dark">HONESTO Kinga Różańska</strong>, NIP: 782-237-85-73, prowadząca działalność pod marką <strong class="text-brand-dark">DoradcyPV</strong>, specjalizującą się w doradztwie w zakresie instalacji fotowoltaicznych i magazynów energii na terenie województw mazowieckiego, wielkopolskiego, kujawsko-pomorskiego, łódzkiego, pomorskiego i zachodniopomorskiego.
+      <article class="min-w-0 text-atrament/80 lg:col-span-9 lg:col-start-4 xl:col-span-8 xl:col-start-5">
+        <section id="administrator" class="scroll-mt-28">
+          <h2 class="naglowek-m text-atrament"><span class="mr-3 text-szalwia-ciemna liczby">1</span>Kto jest administratorem danych</h2>
+          <p class="mt-5 leading-relaxed">
+            Administratorem Twoich danych osobowych jest <strong class="font-semibold text-atrament">{FIRMA.nazwaPrawna}</strong>, NIP {FIRMA.nip},
+            prowadząca działalność pod marką <strong class="font-semibold text-atrament">{FIRMA.marka}</strong>. Pod tą marką doradzamy w doborze
+            i montażu przydomowych magazynów energii i pomagamy złożyć wniosek o dotację z programu PME2. Działamy w województwach: {wojewodztwa}.
           </p>
-          <p class="font-body text-slate-600 text-sm leading-relaxed mt-3">
-            Kontakt z administratorem: <a href="mailto:kontakt@doradcypv.pl" class="text-brand-primary hover:underline">kontakt@doradcypv.pl</a>
+          <p class="mt-4 leading-relaxed">
+            W każdej sprawie dotyczącej Twoich danych napisz na <a href={`mailto:${mail}`} class={link}>{mail}</a> albo zadzwoń:
+            <a href={`tel:${FIRMA.telefon}`} class={`${link} whitespace-nowrap`}>{tel}</a>.
           </p>
-        </div>
+        </section>
 
-        <!-- 2. Jakie dane zbieramy -->
-        <div class="p-6 sm:p-8">
-          <h2 class="font-heading font-bold text-lg text-brand-dark mb-3 flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-7 h-7 bg-brand-light text-brand-primary rounded-full text-sm font-bold">2</span>
-            Jakie dane zbieramy
-          </h2>
-          <p class="font-body text-slate-600 text-sm leading-relaxed mb-3">
-            Za pośrednictwem formularza kontaktowego na stronie zbieramy następujące dane:
+        <section id="dane" class="mt-14 scroll-mt-28 border-t linia pt-12">
+          <h2 class="naglowek-m text-atrament"><span class="mr-3 text-szalwia-ciemna liczby">2</span>Jakie dane zbieramy i skąd</h2>
+          <dl class="mt-6 grid gap-5">
+            {zrodla.map((z) => (
+              <div class="grid gap-1 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                <dt class="font-heading font-semibold text-atrament">{z.t}</dt>
+                <dd class="leading-relaxed">{z.o}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section id="cele" class="mt-14 scroll-mt-28 border-t linia pt-12">
+          <h2 class="naglowek-m text-atrament"><span class="mr-3 text-szalwia-ciemna liczby">3</span>Po co przetwarzamy dane, na jakiej podstawie i jak długo</h2>
+          <div class="mt-7 grid gap-4">
+            {cele.map((c) => (
+              <div class="rounded-[1.25rem] border linia bg-krem-jasny p-6 sm:p-7">
+                <h3 class="font-heading text-lg font-semibold leading-snug text-atrament">
+                  <span class="mr-2 text-szalwia-ciemna liczby">{c.nr}</span>{c.t}
+                </h3>
+                <dl class="mt-4 grid gap-3 text-[0.95rem] leading-relaxed">
+                  <div class="grid gap-1 sm:grid-cols-[7.5rem_1fr] sm:gap-4">
+                    <dt class="font-medium text-atrament">Co robimy</dt>
+                    <dd>{c.co}</dd>
+                  </div>
+                  <div class="grid gap-1 sm:grid-cols-[7.5rem_1fr] sm:gap-4">
+                    <dt class="font-medium text-atrament">Podstawa</dt>
+                    <dd>{c.podstawa}</dd>
+                  </div>
+                  <div class="grid gap-1 sm:grid-cols-[7.5rem_1fr] sm:gap-4">
+                    <dt class="font-medium text-atrament">Jak długo</dt>
+                    <dd>{c.okres}</dd>
+                  </div>
+                </dl>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="odbiorcy" class="mt-14 scroll-mt-28 border-t linia pt-12">
+          <h2 class="naglowek-m text-atrament"><span class="mr-3 text-szalwia-ciemna liczby">4</span>Komu przekazujemy dane</h2>
+          <p class="mt-5 leading-relaxed">
+            Dane powierzamy dostawcom, którzy pomagają nam obsługiwać stronę i zgłoszenia. Działają na nasze polecenie i mają do nich dostęp tylko w potrzebnym zakresie:
           </p>
-          <ul class="space-y-2">
-            <li class="flex items-start gap-2 font-body text-sm text-slate-600">
-              <svg class="w-4 h-4 text-brand-primary mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-              </svg>
-              <span><strong class="text-brand-dark">Imię</strong> — w celu personalnego kontaktu</span>
-            </li>
-            <li class="flex items-start gap-2 font-body text-sm text-slate-600">
-              <svg class="w-4 h-4 text-brand-primary mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-              </svg>
-              <span><strong class="text-brand-dark">Numer telefonu</strong> — w celu oddzwonienia z wyceną</span>
-            </li>
-            <li class="flex items-start gap-2 font-body text-sm text-slate-600">
-              <svg class="w-4 h-4 text-brand-primary mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-              </svg>
-              <span><strong class="text-brand-dark">E-mail</strong> — w celu przesłania wyceny i kontaktu w sprawie oferty</span>
-            </li>
-            <li class="flex items-start gap-2 font-body text-sm text-slate-600">
-              <svg class="w-4 h-4 text-brand-primary mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-              </svg>
-              <span><strong class="text-brand-dark">Kod pocztowy</strong> — w celu określenia obszaru obsługi i przygotowania wyceny</span>
-            </li>
-            <li class="flex items-start gap-2 font-body text-sm text-slate-600">
-              <svg class="w-4 h-4 text-brand-primary mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-              </svg>
-              <span><strong class="text-brand-dark">Typ dachu</strong> — dane techniczne niezbędne do przygotowania oferty</span>
-            </li>
+          <ul class="mt-5 grid gap-4">
+            {powierzamy.map((p) => (
+              <li class="border-l-2 border-szalwia-jasna pl-5">
+                <p class="font-heading font-semibold text-atrament">{p.n}</p>
+                <p class="mt-1 leading-relaxed">{p.o}</p>
+              </li>
+            ))}
           </ul>
-          <p class="font-body text-slate-600 text-sm leading-relaxed mt-3">
-            Podanie danych jest dobrowolne, jednak niezbędne do przygotowania bezpłatnej wyceny instalacji.
-          </p>
-        </div>
-
-        <!-- 3. Cel i podstawa przetwarzania -->
-        <div class="p-6 sm:p-8">
-          <h2 class="font-heading font-bold text-lg text-brand-dark mb-3 flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-7 h-7 bg-brand-light text-brand-primary rounded-full text-sm font-bold">3</span>
-            Cel i podstawa prawna przetwarzania
-          </h2>
-          <p class="font-body text-slate-600 text-sm leading-relaxed mb-3">
-            Twoje dane przetwarzamy w następujących celach:
-          </p>
-          <div class="space-y-3">
-            <div class="bg-brand-light/50 rounded-xl p-4">
-              <p class="font-body text-sm text-brand-dark font-medium mb-1">Przygotowanie bezpłatnej wyceny instalacji fotowoltaicznej</p>
-              <p class="font-body text-xs text-slate-500">Podstawa: Twoja zgoda (art. 6 ust. 1 lit. a RODO)</p>
-            </div>
-            <div class="bg-brand-light/50 rounded-xl p-4">
-              <p class="font-body text-sm text-brand-dark font-medium mb-1">Kontakt telefoniczny lub elektroniczny w sprawie oferty</p>
-              <p class="font-body text-xs text-slate-500">Podstawa: Twoja zgoda (art. 6 ust. 1 lit. a RODO)</p>
-            </div>
-            <div class="bg-brand-light/50 rounded-xl p-4">
-              <p class="font-body text-sm text-brand-dark font-medium mb-1">Marketing usług własnych — informacje o promocjach i aktualnych ofertach</p>
-              <p class="font-body text-xs text-slate-500">Podstawa: prawnie uzasadniony interes administratora (art. 6 ust. 1 lit. f RODO)</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. Retencja danych -->
-        <div class="p-6 sm:p-8">
-          <h2 class="font-heading font-bold text-lg text-brand-dark mb-3 flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-7 h-7 bg-brand-light text-brand-primary rounded-full text-sm font-bold">4</span>
-            Jak długo przechowujemy Twoje dane
-          </h2>
-          <p class="font-body text-slate-600 text-sm leading-relaxed">
-            Dane osobowe przechowujemy przez okres niezbędny do realizacji celu, w jakim zostały zebrane:
-          </p>
-          <ul class="mt-3 space-y-2">
-            <li class="font-body text-sm text-slate-600 flex items-start gap-2">
-              <span class="text-brand-primary font-bold shrink-0">—</span>
-              Jeśli nie dojdzie do zawarcia umowy — przez <strong class="text-brand-dark">12 miesięcy</strong> od ostatniego kontaktu.
-            </li>
-            <li class="font-body text-sm text-slate-600 flex items-start gap-2">
-              <span class="text-brand-primary font-bold shrink-0">—</span>
-              Jeśli zostanie zawarta umowa — przez czas jej realizacji, a następnie przez <strong class="text-brand-dark">5 lat</strong> ze względu na wymogi rachunkowe i prawne.
-            </li>
+          <p class="mt-8 leading-relaxed">Dane trafiają też do firm, które przetwarzają je na własnych zasadach:</p>
+          <ul class="mt-5 grid gap-4">
+            {wlasneZasady.map((p) => (
+              <li class="border-l-2 border-szalwia-jasna pl-5">
+                <p class="font-heading font-semibold text-atrament">{p.n}</p>
+                <p class="mt-1 leading-relaxed">{p.o}</p>
+              </li>
+            ))}
           </ul>
-          <p class="font-body text-slate-600 text-sm leading-relaxed mt-3">
-            Dane możesz usunąć wcześniej, korzystając z praw opisanych poniżej.
-          </p>
-        </div>
-
-        <!-- 5. Twoje prawa -->
-        <div class="p-6 sm:p-8">
-          <h2 class="font-heading font-bold text-lg text-brand-dark mb-3 flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-7 h-7 bg-brand-light text-brand-primary rounded-full text-sm font-bold">5</span>
-            Twoje prawa
-          </h2>
-          <p class="font-body text-slate-600 text-sm leading-relaxed mb-4">
-            Na podstawie RODO przysługują Ci następujące prawa:
-          </p>
-          <div class="grid sm:grid-cols-2 gap-3">
-            <div class="border border-stone-200 rounded-xl p-4">
-              <p class="font-heading font-semibold text-sm text-brand-dark mb-1">Prawo dostępu</p>
-              <p class="font-body text-xs text-slate-500">Możesz zażądać kopii swoich danych, które przetwarzamy.</p>
-            </div>
-            <div class="border border-stone-200 rounded-xl p-4">
-              <p class="font-heading font-semibold text-sm text-brand-dark mb-1">Prawo do sprostowania</p>
-              <p class="font-body text-xs text-slate-500">Możesz poprawić nieprawidłowe lub niekompletne dane.</p>
-            </div>
-            <div class="border border-stone-200 rounded-xl p-4">
-              <p class="font-heading font-semibold text-sm text-brand-dark mb-1">Prawo do usunięcia</p>
-              <p class="font-body text-xs text-slate-500">Możesz zażądać usunięcia swoich danych ("prawo do bycia zapomnianym").</p>
-            </div>
-            <div class="border border-stone-200 rounded-xl p-4">
-              <p class="font-heading font-semibold text-sm text-brand-dark mb-1">Prawo do sprzeciwu</p>
-              <p class="font-body text-xs text-slate-500">Możesz sprzeciwić się przetwarzaniu danych w celach marketingowych.</p>
-            </div>
-            <div class="border border-stone-200 rounded-xl p-4">
-              <p class="font-heading font-semibold text-sm text-brand-dark mb-1">Prawo do przenoszenia</p>
-              <p class="font-body text-xs text-slate-500">Możesz otrzymać swoje dane w formacie nadającym się do odczytu maszynowego.</p>
-            </div>
-            <div class="border border-stone-200 rounded-xl p-4">
-              <p class="font-heading font-semibold text-sm text-brand-dark mb-1">Prawo do cofnięcia zgody</p>
-              <p class="font-body text-xs text-slate-500">Możesz w każdej chwili cofnąć zgodę bez wpływu na zgodność z prawem wcześniejszego przetwarzania.</p>
-            </div>
-          </div>
-          <p class="font-body text-slate-600 text-sm leading-relaxed mt-4">
-            Aby skorzystać z powyższych praw, skontaktuj się z nami pod adresem: <a href="mailto:kontakt@doradcypv.pl" class="text-brand-primary hover:underline">kontakt@doradcypv.pl</a>
-          </p>
-          <p class="font-body text-slate-600 text-sm leading-relaxed mt-2">
-            Masz także prawo wniesienia skargi do <strong class="text-brand-dark">Prezesa Urzędu Ochrony Danych Osobowych</strong> (PUODO), ul. Stawki 2, 00-193 Warszawa, jeśli uważasz, że przetwarzanie Twoich danych narusza przepisy RODO.
-          </p>
-        </div>
-
-        <!-- 6. Podmioty przetwarzające -->
-        <div class="p-6 sm:p-8">
-          <h2 class="font-heading font-bold text-lg text-brand-dark mb-3 flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-7 h-7 bg-brand-light text-brand-primary rounded-full text-sm font-bold">6</span>
-            Podmioty przetwarzające dane (procesorzy)
-          </h2>
-          <p class="font-body text-slate-600 text-sm leading-relaxed mb-3">
-            Korzystamy z usług zaufanych podmiotów trzecich, którym powierzamy przetwarzanie danych wyłącznie w zakresie niezbędnym do świadczenia usług:
-          </p>
-          <div class="space-y-3">
-            <div class="flex items-start gap-3 p-4 border border-stone-200 rounded-xl">
-              <div class="w-8 h-8 bg-brand-light rounded-lg flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-brand-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                </svg>
-              </div>
-              <div>
-                <p class="font-heading font-semibold text-sm text-brand-dark">Formspree (formspree.io)</p>
-                <p class="font-body text-xs text-slate-500 mt-0.5">Obsługa formularza kontaktowego. Dane są przekazywane do Formspree w celu dostarczenia zgłoszenia. Formspree nie wykorzystuje danych w żadnym innym celu. Serwery mogą znajdować się poza EOG — Formspree zapewnia odpowiednie gwarancje ochrony danych (standardowe klauzule umowne).</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3 p-4 border border-stone-200 rounded-xl">
-              <div class="w-8 h-8 bg-brand-light rounded-lg flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-brand-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-                </svg>
-              </div>
-              <div>
-                <p class="font-heading font-semibold text-sm text-brand-dark">Cloudflare (cloudflare.com)</p>
-                <p class="font-body text-xs text-slate-500 mt-0.5">Hosting strony internetowej i sieć CDN. Cloudflare przetwarza dane techniczne (adres IP, nagłówki HTTP) w celu dostarczenia strony i ochrony przed atakami. Cloudflare jest certyfikowany zgodnie z przepisami o ochronie danych.</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3 p-4 border border-stone-200 rounded-xl">
-              <div class="w-8 h-8 bg-brand-light rounded-lg flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-brand-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0119.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 004.5 10.5a7.464 7.464 0 01-1.15 3.993m1.989 3.559A11.209 11.209 0 008.25 10.5a3.75 3.75 0 117.5 0c0 .527-.021 1.049-.064 1.565M12 10.5a14.94 14.94 0 01-3.6 9.75m6.633-4.596a18.666 18.666 0 01-2.485 5.33" />
-                </svg>
-              </div>
-              <div>
-                <p class="font-heading font-semibold text-sm text-brand-dark">Meta Platforms (Facebook / Instagram Ads)</p>
-                <p class="font-body text-xs text-slate-500 mt-0.5">W ramach kampanii reklamowych możemy korzystać z Meta Pixel — narzędzia analitycznego Meta, które zbiera dane o wizytach na stronie w celu mierzenia skuteczności reklam i tworzenia grup docelowych. Dane przekazywane do Meta podlegają polityce prywatności Meta. Możesz zarządzać swoimi ustawieniami prywatności na Facebooku lub zrezygnować z reklam spersonalizowanych pod adresem: <a href="https://www.facebook.com/ads/preferences" target="_blank" rel="noopener noreferrer" class="text-brand-primary hover:underline">facebook.com/ads/preferences</a>.</p>
-              </div>
-            </div>
-          </div>
-          <p class="font-body text-slate-600 text-sm leading-relaxed mt-3">
-            Nie sprzedajemy Twoich danych osobowych żadnym podmiotom trzecim.
-          </p>
-        </div>
-
-        <!-- 7. Pliki cookies -->
-        <div class="p-6 sm:p-8">
-          <h2 class="font-heading font-bold text-lg text-brand-dark mb-3 flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-7 h-7 bg-brand-light text-brand-primary rounded-full text-sm font-bold">7</span>
-            Pliki cookies
-          </h2>
-          <p class="font-body text-slate-600 text-sm leading-relaxed mb-3">
-            Nasza strona może używać plików cookies (ciasteczek) — małych plików tekstowych zapisywanych na Twoim urządzeniu. Używamy cookies w następujących celach:
-          </p>
-          <ul class="space-y-2">
-            <li class="font-body text-sm text-slate-600 flex items-start gap-2">
-              <span class="text-brand-primary font-bold shrink-0">—</span>
-              <span><strong class="text-brand-dark">Techniczne</strong> — niezbędne do prawidłowego działania strony (np. sesja formularza).</span>
-            </li>
-            <li class="font-body text-sm text-slate-600 flex items-start gap-2">
-              <span class="text-brand-primary font-bold shrink-0">—</span>
-              <span><strong class="text-brand-dark">Analityczne</strong> — statystyki odwiedzin (anonimowe dane agregowane).</span>
-            </li>
-            <li class="font-body text-sm text-slate-600 flex items-start gap-2">
-              <span class="text-brand-primary font-bold shrink-0">—</span>
-              <span><strong class="text-brand-dark">Marketingowe</strong> — Meta Pixel (jeśli aktywny) do mierzenia skuteczności reklam na Facebooku i Instagramie.</span>
-            </li>
+          <p class="mt-8 leading-relaxed">Dostęp do danych mają także, zawsze tylko w potrzebnym zakresie:</p>
+          <ul class="mt-4 grid gap-2 leading-relaxed">
+            <li class="flex gap-3"><span class="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-szalwia"></span>nasi doradcy i ekipy montażowe, do obsługi zapytania albo umowy,</li>
+            <li class="flex gap-3"><span class="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-szalwia"></span>firmy, z którymi zawierasz umowę związaną z montażem, np. wykonawca albo firma udzielająca rat, tylko jeśli się na to zdecydujesz,</li>
+            <li class="flex gap-3"><span class="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-szalwia"></span>biuro rachunkowe i obsługa prawna, a także organy publiczne, gdy wymagają tego przepisy.</li>
           </ul>
-          <p class="font-body text-slate-600 text-sm leading-relaxed mt-3">
-            Możesz zarządzać plikami cookies w ustawieniach swojej przeglądarki. Wyłączenie cookies technicznych może wpłynąć na działanie strony.
-          </p>
-        </div>
+        </section>
 
-        <!-- 8. Kontakt -->
-        <div class="p-6 sm:p-8">
-          <h2 class="font-heading font-bold text-lg text-brand-dark mb-3 flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-7 h-7 bg-brand-light text-brand-primary rounded-full text-sm font-bold">8</span>
-            Kontakt w sprawach danych osobowych
-          </h2>
-          <p class="font-body text-slate-600 text-sm leading-relaxed">
-            W sprawach dotyczących ochrony danych osobowych możesz skontaktować się z nami:
+        <section id="poza-eog" class="mt-14 scroll-mt-28 border-t linia pt-12">
+          <h2 class="naglowek-m text-atrament"><span class="mr-3 text-szalwia-ciemna liczby">5</span>Przekazywanie danych poza Europejski Obszar Gospodarczy</h2>
+          <p class="mt-5 leading-relaxed">
+            Część dostawców ma siedzibę albo serwery poza EOG, głównie w USA. Przekazanie zawsze opiera się na mechanizmie, który chroni Twoje dane:
           </p>
-          <div class="mt-3 p-4 bg-brand-light/50 rounded-xl">
-            <p class="font-body text-sm text-brand-dark font-medium">HONESTO Kinga Różańska (DoradcyPV)</p>
-            <p class="font-body text-sm text-slate-600 mt-1">NIP: 782-237-85-73</p>
-            <p class="font-body text-sm text-slate-600 mt-1">
-              E-mail: <a href="mailto:kontakt@doradcypv.pl" class="text-brand-primary hover:underline">kontakt@doradcypv.pl</a>
-            </p>
-            <p class="font-body text-sm text-slate-600">
-              Strona: <a href="https://doradcypv.pl" class="text-brand-primary hover:underline">doradcypv.pl</a>
-            </p>
+          <ul class="mt-5 grid gap-3 leading-relaxed">
+            <li class="flex gap-3"><span class="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-szalwia"></span><span><strong class="font-semibold text-atrament">Meta i Google:</strong> unijno-amerykańskie ramy ochrony danych (EU-US Data Privacy Framework, decyzja Komisji Europejskiej z 10 lipca 2023 r.) oraz standardowe klauzule umowne zatwierdzone przez Komisję Europejską.</span></li>
+            <li class="flex gap-3"><span class="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-szalwia"></span><span><strong class="font-semibold text-atrament">Cloudflare:</strong> EU-US Data Privacy Framework oraz standardowe klauzule umowne.</span></li>
+            <li class="flex gap-3"><span class="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-szalwia"></span><span><strong class="font-semibold text-atrament">Telegram:</strong> według jego polityki prywatności dane użytkowników z EOG są przechowywane w centrach danych w Niderlandach, a przekazania do spółek grupy poza EOG opierają się na standardowych klauzulach umownych.</span></li>
+            <li class="flex gap-3"><span class="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-szalwia"></span><span><strong class="font-semibold text-atrament">n8n i MaszTo.AI</strong> mają siedzibę w EOG.</span></li>
+          </ul>
+          <p class="mt-5 leading-relaxed">Jeśli chcesz wiedzieć więcej o zabezpieczeniach albo dostać kopię klauzul, napisz do nas.</p>
+        </section>
+
+        <section id="prawa" class="mt-14 scroll-mt-28 border-t linia pt-12">
+          <h2 class="naglowek-m text-atrament"><span class="mr-3 text-szalwia-ciemna liczby">6</span>Twoje prawa</h2>
+          <p class="mt-5 leading-relaxed">Przysługuje Ci prawo do:</p>
+          <ul class="mt-4 grid gap-2 leading-relaxed">
+            {prawa.map((p) => (
+              <li class="flex gap-3"><span class="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-szalwia"></span>{p}</li>
+            ))}
+          </ul>
+          <p class="mt-5 leading-relaxed">
+            Aby skorzystać z tych praw, napisz na <a href={`mailto:${mail}`} class={link}>{mail}</a> albo zadzwoń:
+            <a href={`tel:${FIRMA.telefon}`} class={`${link} whitespace-nowrap`}>{tel}</a>. Odpowiemy najpóźniej w ciągu miesiąca.
+          </p>
+          <p class="mt-4 leading-relaxed">
+            Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa), jeśli uważasz,
+            że przetwarzamy Twoje dane niezgodnie z prawem.
+          </p>
+        </section>
+
+        <section id="zgody" class="mt-14 scroll-mt-28 border-t linia pt-12">
+          <h2 class="naglowek-m text-atrament"><span class="mr-3 text-szalwia-ciemna liczby">7</span>Jak cofnąć zgodę i zmienić ustawienia cookies</h2>
+          <dl class="mt-6 grid gap-5">
+            <div class="grid gap-1 sm:grid-cols-[13rem_1fr] sm:gap-6">
+              <dt class="font-heading font-semibold text-atrament">Cookies i piksel Meta</dt>
+              <dd class="leading-relaxed">
+                W stopce każdej podstrony jest przycisk „Ustawienia cookies”. Po kliknięciu baner pojawia się ponownie i możesz
+                zmienić wybór. Cofnięcie zgody jest tak samo proste jak jej udzielenie.
+                <button id="ustawienia-cookies-polityka" type="button" class="btn btn-ciemny mt-4 px-5 py-2.5 text-sm">Zmień ustawienia cookies</button>
+              </dd>
+            </div>
+            <div class="grid gap-1 sm:grid-cols-[13rem_1fr] sm:gap-6">
+              <dt class="font-heading font-semibold text-atrament">Zgoda na kontakt</dt>
+              <dd class="leading-relaxed">Napisz do nas albo powiedz w rozmowie, że nie chcesz kontaktu. Przestaniemy dzwonić i pisać.</dd>
+            </div>
+            <div class="grid gap-1 sm:grid-cols-[13rem_1fr] sm:gap-6">
+              <dt class="font-heading font-semibold text-atrament">Dane, które już trafiły do Mety</dt>
+              <dd class="leading-relaxed">
+                Po cofnięciu zgody nie wysyłamy nowych danych. To, co Meta już otrzymała, możesz przejrzeć i ograniczyć w
+                <a href="https://www.facebook.com/ads/preferences" target="_blank" rel="noopener noreferrer" class={link}>ustawieniach reklam na swoim koncie</a>.
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section id="cookies" class="mt-14 scroll-mt-28 border-t linia pt-12">
+          <h2 class="naglowek-m text-atrament"><span class="mr-3 text-szalwia-ciemna liczby">8</span>Pliki cookies i podobne technologie</h2>
+          <p class="mt-5 leading-relaxed">
+            Cookies to małe pliki zapisywane w przeglądarce. Podobnie działa pamięć przeglądarki przypisana do strony (localStorage
+            i sessionStorage). Przepisy (art. 399 Prawa komunikacji elektronicznej) pozwalają zapisywać coś na Twoim urządzeniu bez
+            zgody tylko wtedy, gdy jest to niezbędne do działania strony. Na całą resztę pytamy o zgodę w banerze.
+          </p>
+
+          <div class="mt-7 hidden overflow-hidden rounded-[1.25rem] border linia bg-krem-jasny md:block">
+            <table class="w-full text-left text-[0.92rem] leading-relaxed">
+              <thead class="bg-mech/70 text-atrament">
+                <tr>
+                  <th scope="col" class="px-5 py-3 font-heading font-semibold">Nazwa</th>
+                  <th scope="col" class="px-5 py-3 font-heading font-semibold">Do czego służy</th>
+                  <th scope="col" class="px-5 py-3 font-heading font-semibold">Jak długo</th>
+                  <th scope="col" class="px-5 py-3 font-heading font-semibold">Podstawa</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cookies.map((c) => (
+                  <tr class="border-t linia align-top">
+                    <th scope="row" class="px-5 py-4 font-medium text-atrament">
+                      <span class="font-mono text-[0.85rem]">{c.n}</span>
+                      <span class="mt-1 block text-xs font-normal text-atrament/70">{c.typ}</span>
+                    </th>
+                    <td class="px-5 py-4">{c.cel}</td>
+                    <td class="px-5 py-4">{c.czas}</td>
+                    <td class="whitespace-nowrap px-5 py-4">{c.podstawa}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
 
-        <!-- 9. Zmiany polityki -->
-        <div class="p-6 sm:p-8">
-          <h2 class="font-heading font-bold text-lg text-brand-dark mb-3 flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-7 h-7 bg-brand-light text-brand-primary rounded-full text-sm font-bold">9</span>
-            Zmiany polityki prywatności
-          </h2>
-          <p class="font-body text-slate-600 text-sm leading-relaxed">
-            Zastrzegamy sobie prawo do aktualizacji niniejszej polityki prywatności. Wszelkie zmiany będą publikowane na tej stronie wraz z datą ostatniej aktualizacji. Zachęcamy do regularnego sprawdzania polityki.
+          <ul class="mt-7 grid gap-3 md:hidden">
+            {cookies.map((c) => (
+              <li class="rounded-[1.25rem] border linia bg-krem-jasny p-5 text-[0.92rem] leading-relaxed">
+                <p class="font-mono text-[0.85rem] font-medium text-atrament">{c.n}</p>
+                <p class="text-xs text-atrament/70">{c.typ}</p>
+                <p class="mt-3">{c.cel}</p>
+                <p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-atrament/65">
+                  <span><span class="font-medium text-atrament">Jak długo:</span> {c.czas}</span>
+                  <span><span class="font-medium text-atrament">Podstawa:</span> {c.podstawa}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          <p class="mt-6 leading-relaxed">
+            Poza wymienionymi nie zapisujemy na Twoim urządzeniu innych danych. Czcionki strony hostujemy sami, więc przeglądarka
+            nie łączy się z Google Fonts. Cookies możesz też usuwać i blokować w ustawieniach przeglądarki.
           </p>
-        </div>
+        </section>
 
-      </div>
+        <section id="inne" class="mt-14 scroll-mt-28 border-t linia pt-12">
+          <h2 class="naglowek-m text-atrament"><span class="mr-3 text-szalwia-ciemna liczby">9</span>Czy musisz podać dane i czy decydujemy automatycznie</h2>
+          <p class="mt-5 leading-relaxed">
+            Podanie imienia, telefonu, e-maila i kodu pocztowego jest dobrowolne, ale bez nich nie przygotujemy wyceny. Pozostałe
+            odpowiedzi w formularzu pomagają dopasować ofertę.
+          </p>
+          <p class="mt-4 leading-relaxed">
+            Nie podejmujemy wobec Ciebie decyzji opartych wyłącznie na automatycznym przetwarzaniu, które miałyby skutki prawne albo
+            podobnie istotne. Wynik kalkulatora jest orientacyjny i nie jest decyzją o przyznaniu dotacji.
+          </p>
+        </section>
 
-      <!-- Bottom note -->
-      <p class="font-body text-xs text-slate-400 text-center mt-8">
-        DoradcyPV &copy; 2026 &middot; Polityka prywatności zgodna z RODO (Rozporządzenie EU 2016/679)
-      </p>
-
+        <section id="zmiany" class="mt-14 scroll-mt-28 border-t linia pt-12">
+          <h2 class="naglowek-m text-atrament"><span class="mr-3 text-szalwia-ciemna liczby">10</span>Zmiany tej polityki</h2>
+          <p class="mt-5 leading-relaxed">
+            Jeśli zmienimy sposób przetwarzania danych, zaktualizujemy tę stronę i datę na jej początku. O istotnych zmianach
+            dotyczących zgody zapytamy ponownie w banerze.
+          </p>
+        </section>
+      </article>
     </div>
   </main>
 
   <Footer />
 </BaseLayout>
+
+<script>
+  document.getElementById('ustawienia-cookies-polityka')?.addEventListener('click', () => (window as any).dpvZgoda?.pokaz());
+</script>

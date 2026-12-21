@@ -1,0 +1,42 @@
+---
+// Sekcja dotacji na stronie głównej: zasada 2 kWh na 1 kWp (D2 z raportu, wolna nisza) + kalkulator.
+import KalkulatorDotacji from './KalkulatorDotacji.astro';
+import { PME2, zl, dataPL } from '../config/dotacje';
+
+const przyklady = [5, 8, 10];
+---
+<section id="kalkulator" class="relative overflow-hidden bg-las py-24 text-krem-jasny lg:py-32">
+  <div class="kontener grid gap-14 lg:grid-cols-12 lg:gap-16">
+    <div class="lg:col-span-5 pojaw">
+      <p class="eyebrow eyebrow-jasny">Dotacja PME2</p>
+      <h2 class="naglowek-l mt-5">Ile kWh musi mieć Twój magazyn i ile dostaniesz?</h2>
+      <p class="lead mt-6 text-krem-jasny/75">
+        O dotacji decyduje jedna liczba: magazyn musi mieć co najmniej {PME2.kWhNaKWp} kWh na każdy 1 kWp paneli i nie mniej niż {PME2.minPojemnoscKWh} kWh. Za mały magazyn, nawet o ułamek, oznacza odrzucony wniosek.
+      </p>
+
+      <dl class="mt-10 grid grid-cols-3 border-t linia-jasna">
+        {przyklady.map((m, i) => (
+          <div class={`pt-5 ${i > 0 ? 'border-l linia-jasna pl-4 sm:pl-6' : 'pr-4'}`}>
+            <dt class="text-sm text-krem-jasny/60 liczby">{m} kWp paneli</dt>
+            <dd class="mt-1 font-heading text-2xl font-semibold liczby sm:text-3xl">min. {Math.max(m * PME2.kWhNaKWp, PME2.minPojemnoscKWh)} kWh</dd>
+          </div>
+        ))}
+      </dl>
+
+      <ul class="mt-10 space-y-3 text-[0.9375rem] leading-relaxed text-krem-jasny/75">
+        <li class="flex gap-3"><span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-zloto"></span><span>{PME2.procentKosztow * 100}% ceny magazynu, maks. {PME2.stawkaZaKWh} zł za każdą 1 kWh pojemności</span></li>
+        <li class="flex gap-3"><span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-zloto"></span><span>do <strong class="font-semibold text-zloto">{zl(PME2.limitNetBilling)}</strong> przy net-billingu, do {zl(PME2.limitNetMetering)} przy net-meteringu</span></li>
+        <li class="flex gap-3"><span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-zloto"></span><span>plus do <strong class="font-semibold text-zloto">{zl(PME2.premiaUE)}</strong> za magazyn albo falownik hybrydowy z UE</span></li>
+        <li class="flex gap-3"><span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-zloto"></span><span>wniosek po montażu, nabór trwa do {dataPL(PME2.naborDo)}</span></li>
+      </ul>
+      <a href="/dotacje/przydomowe-magazyny-energii-2026" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-krem-jasny underline decoration-krem-jasny/30 underline-offset-4 hover:decoration-krem-jasny">
+        Wszystkie zasady programu PME2
+        <svg viewBox="0 0 20 20" class="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M7.3 4.3a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 1 1-1.4-1.4L11.6 10 7.3 5.7a1 1 0 0 1 0-1.4Z"/></svg>
+      </a>
+    </div>
+
+    <div class="lg:col-span-7 pojaw">
+      <KalkulatorDotacji />
+    </div>
+  </div>
+</section>

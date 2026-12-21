@@ -1,0 +1,33 @@
+---
+// Grafika wygenerowana przez AI (Nano Banana) z obowiązkowym podpisem.
+// Nigdy nie przedstawiamy jej jako realizacji ani zdjęcia klienta.
+import { Picture } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  sizes: string;
+  class?: string;
+  imgClass?: string;
+  priorytet?: boolean;
+  podpis?: boolean;
+}
+const { src, alt, sizes, class: klasa = '', imgClass = '', priorytet = false, podpis = true } = Astro.props;
+// Pozycję (absolute/fixed) może narzucić rodzic, inaczej figure jest relative dla podpisu.
+const pozycja = /(^|\s)(absolute|fixed)(\s|$)/.test(klasa) ? '' : 'relative';
+---
+<figure class={`${pozycja} overflow-hidden ${klasa}`}>
+  <Picture
+    src={src}
+    alt={alt}
+    sizes={sizes}
+    widths={[640, 960, 1280, 1680, 2400]}
+    formats={['avif', 'webp']}
+    quality={72}
+    loading={priorytet ? 'eager' : 'lazy'}
+    fetchpriority={priorytet ? 'high' : 'auto'}
+    class={`h-full w-full object-cover ${imgClass}`}
+    pictureAttributes={{ class: 'block h-full w-full' }}
+  />
+  {podpis && <figcaption class="podpis-ai">Ilustracja wygenerowana przez AI</figcaption>}
+</figure>

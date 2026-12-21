@@ -1,0 +1,307 @@
+---
+// Formularz wyceny jak w zestawie C (raport 20.12): PV, moc, rachunek, termin + kontakt.
+// Wysyłka: n8n, workflow "DoradcyPV - formularz wyceny (nowa strona)" (arkusz CRM, Telegram, panel CRM).
+// Bez Formspree: jego przekazania danych do USA nie dało się udokumentować (szkic polityki 20.12).
+// Po wysłaniu: /co-dalej?e=<eventID>.
+// Źródło wizyty (UTM, fbclid, gclid) zapisujemy w sessionStorage tylko po zgodzie na cookies;
+// bez zgody bierzemy je z adresu bieżącej strony w chwili wysłania.
+import { FIRMA, ODDZWONIENIE_H, DNI_WOLNE } from '../config/firma';
+
+// Ten sam adres obsługuje wysyłkę bez JavaScriptu (zwykły POST formularza).
+const WEBHOOK = 'https://siamko21.app.n8n.cloud/webhook/doradcypv-wycena';
+
+const pytania = [
+  { nazwa: 'pv', legenda: 'Czy masz fotowoltaikę?', kolumny: 'sm:grid-cols-3', opcje: ['Tak, bez magazynu', 'Tak, z magazynem', 'Nie, planuję PV z magazynem'] },
+  { nazwa: 'moc', legenda: 'Jaka jest moc paneli?', kolumny: 'grid-cols-2 sm:grid-cols-4', opcje: ['do 5 kWp', '5-10 kWp', 'ponad 10 kWp', 'nie wiem'] },
+  { nazwa: 'rachunek', legenda: 'Ile płacisz za prąd miesięcznie?', kolumny: 'grid-cols-2 sm:grid-cols-4', opcje: ['do 300 zł', '300-600 zł', '600-800 zł', 'ponad 800 zł'] },
+  { nazwa: 'termin', legenda: 'Kiedy chcesz montaż?', kolumny: 'sm:grid-cols-3', opcje: ['Jak najszybciej', 'W ciągu 3 miesięcy', 'Później, na razie sprawdzam'] },
+];
+const pola = [
+  { nazwa: 'name', etykieta: 'Imię', typ: 'text', auto: 'given-name', tryb: 'text' },
+  { nazwa: 'phone', etykieta: 'Telefon', typ: 'tel', auto: 'tel', tryb: 'tel' },
+  { nazwa: 'email', etykieta: 'E-mail', typ: 'email', auto: 'email', tryb: 'email' },
+  { nazwa: 'zip', etykieta: 'Kod pocztowy', typ: 'text', auto: 'postal-code', tryb: 'numeric' },
+];
+---
+<section id="wycena" class="bg-las py-24 text-krem-jasny lg:py-32">
+  <div class="kontener grid gap-14 lg:grid-cols-12 lg:gap-16">
+    <div class="lg:col-span-5">
+      <p class="eyebrow eyebrow-jasny">Bezpłatna wycena</p>
+      <h2 class="naglowek-l mt-5">Magazyn energii z dotacją: policzymy go dla Ciebie</h2>
+      <p class="lead mt-6 text-krem-jasny/75">
+        Dobierzemy magazyn pod Twoje panele i policzymy dotację. Wypełnienie formularza zajmie 30 sekund.
+      </p>
+      <p class="mt-8 flex items-start gap-3 rounded-2xl bg-krem-jasny/[0.07] p-4 ring-1 ring-krem-jasny/10">
+        <svg viewBox="0 0 24 24" class="mt-0.5 h-5 w-5 shrink-0 text-szalwia-jasna" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>
+        <span id="oddzwonienie" class="leading-relaxed">W dni robocze oddzwaniamy w ciągu {ODDZWONIENIE_H} godzin.</span>
+      </p>
+      <div class="mt-10 border-t linia-jasna pt-8">
+        <p class="text-sm text-krem-jasny/60">Wolisz zadzwonić?</p>
+        <a href={`tel:${FIRMA.telefon}`} class="mt-1 inline-block font-heading text-3xl font-semibold tracking-[-0.02em] liczby hover:text-szalwia-jasna">{FIRMA.telefonCzytelny}</a>
+      </div>
+      <ol class="mt-10 space-y-4 text-krem-jasny/75">
+        <li class="flex gap-4"><span class="font-heading font-semibold text-szalwia-jasna liczby">1</span>Oddzwonimy i zapytamy o panele, rachunki i miejsce na magazyn.</li>
+        <li class="flex gap-4"><span class="font-heading font-semibold text-szalwia-jasna liczby">2</span>Dobierzemy magazyn i policzymy, ile dotacji dostaniesz.</li>
+        <li class="flex gap-4"><span class="font-heading font-semibold text-szalwia-jasna liczby">3</span>Ustalimy termin montażu własną ekipą.</li>
+      </ol>
+    </div>
+
+    <div class="lg:col-span-7">
+      <form
+        id="formularz-wyceny"
+        action={WEBHOOK}
+        method="POST"
+        novalidate
+        class="rounded-[1.75rem] bg-krem-jasny p-6 text-atrament shadow-[0_30px_80px_-30px_rgb(0_0_0/0.5)] sm:p-9"
+      >
+        <div class="grid gap-7">
+          {pytania.map((p) => (
+            <fieldset data-wymagane={p.nazwa}>
+              <legend class="font-heading text-[1.0625rem] font-semibold">{p.legenda}</legend>
+              <div class={`mt-3 grid gap-2 ${p.kolumny}`}>
+                {p.opcje.map((o) => (
+                  <label class="chip-wybor">
+                    <input type="radio" name={p.nazwa} value={o} required />
+                    <span>{o}</span>
+                  </label>
+                ))}
+              </div>
+              <p class="blad mt-2 hidden text-sm text-[#9A3D24]" data-blad={p.nazwa}>Wybierz jedną odpowiedź.</p>
+            </fieldset>
+          ))}
+
+          <div id="kalk-dolaczony" hidden class="flex items-start justify-between gap-4 rounded-xl bg-mech p-4 text-sm text-las">
+            <p><span class="font-semibold">Wynik kalkulatora:</span> <span id="kalk-opis"></span></p>
+            <button type="button" id="kalk-usun" class="shrink-0 underline underline-offset-2">Usuń</button>
+          </div>
+
+          <div class="grid gap-4 border-t linia pt-7 sm:grid-cols-2">
+            {pola.map((f) => (
+              <div>
+                <label for={`f-${f.nazwa}`} class="block text-sm font-medium text-atrament/75">{f.etykieta}</label>
+                <input
+                  id={`f-${f.nazwa}`}
+                  name={f.nazwa}
+                  type={f.typ}
+                  autocomplete={f.auto}
+                  inputmode={f.tryb as any}
+                  required
+                  class="pole mt-1.5"
+                  placeholder={f.nazwa === 'zip' ? '00-000' : f.nazwa === 'phone' ? '600 000 000' : undefined}
+                />
+                <p class="blad mt-1.5 hidden text-sm text-[#9A3D24]" data-blad={f.nazwa}></p>
+              </div>
+            ))}
+          </div>
+
+          <div>
+            <label class="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-atrament/75">
+              <input type="checkbox" name="consent" value="tak" required class="mt-1 h-4 w-4 shrink-0 accent-[#2A3226]" />
+              <span>
+                Zgadzam się na kontakt telefoniczny i mailowy w sprawie bezpłatnej wyceny. Administratorem danych jest {FIRMA.nazwaPrawna} ({FIRMA.marka}),
+                szczegóły w <a href="/polityka-prywatnosci" class="font-medium text-las underline underline-offset-2">polityce prywatności</a>.
+              </span>
+            </label>
+            <p class="blad mt-1.5 hidden text-sm text-[#9A3D24]" data-blad="consent">Potrzebujemy zgody, żeby oddzwonić.</p>
+          </div>
+
+          <div class="absolute -left-[9999px]" aria-hidden="true">
+            <label for="f-company">Nie wypełniaj tego pola</label>
+            <input type="text" id="f-company" name="company" tabindex="-1" autocomplete="off" />
+          </div>
+          <input type="hidden" name="kalkulator" id="f-kalkulator" />
+
+          <button type="submit" class="btn btn-ciemny w-full py-4 text-[1.0625rem]">Wyślij i poproś o wycenę</button>
+          <p id="blad-wysylki" role="alert" class="hidden rounded-xl bg-[#F6E7DF] p-4 text-sm text-[#7A3420]"></p>
+          <p class="text-center text-xs text-atrament/70">Twoje dane wykorzystamy tylko do przygotowania wyceny.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ DNI_WOLNE, ODDZWONIENIE_H }} is:inline>
+  // Komunikat o oddzwonieniu w dni wolne (święta, weekendy, dni bez dyżuru).
+  (function () {
+    var el = document.getElementById('oddzwonienie');
+    if (!el) return;
+    var fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' });
+    function iso(d) { return fmt.format(d); }
+    function wolny(d) {
+      var dzien = new Date(iso(d) + 'T12:00:00Z').getUTCDay();
+      return dzien === 0 || dzien === 6 || DNI_WOLNE.indexOf(iso(d)) >= 0;
+    }
+    var teraz = new Date();
+    if (!wolny(teraz)) return;
+    var d = new Date(teraz.getTime());
+    for (var i = 0; i < 14 && wolny(d); i++) d = new Date(d.getTime() + 86400000);
+    var nazwa = new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+    el.textContent = 'Dziś nie pracujemy. Oddzwonimy w najbliższy dzień roboczy: ' + nazwa + '. W dni robocze oddzwaniamy w ciągu ' + ODDZWONIENIE_H + ' godzin.';
+  })();
+</script>
+
+<script>
+  const ZRODLO_KLUCZ = 'dpv-zrodlo';
+  const PARAMETRY = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid'];
+
+  const form = document.getElementById('formularz-wyceny') as HTMLFormElement;
+  const kalkPole = document.getElementById('f-kalkulator') as HTMLInputElement;
+  const kalkBlok = document.getElementById('kalk-dolaczony') as HTMLElement;
+  const bladWysylki = document.getElementById('blad-wysylki') as HTMLElement;
+
+  type Zrodlo = Record<string, string>;
+  const maZgode = () => Boolean((window as any).dpvZgoda?.jest?.());
+
+  function zrodloTeraz(): Zrodlo {
+    const p = new URLSearchParams(location.search);
+    const z: Zrodlo = { landing: location.pathname, referrer: document.referrer || '' };
+    for (const k of PARAMETRY) if (p.get(k)) z[k] = p.get(k)!.slice(0, 300);
+    return z;
+  }
+  function zapiszZrodlo() {
+    if (!maZgode()) return;
+    try {
+      if (!sessionStorage.getItem(ZRODLO_KLUCZ)) sessionStorage.setItem(ZRODLO_KLUCZ, JSON.stringify(zrodloTeraz()));
+    } catch {}
+  }
+  function zrodlo(): Zrodlo {
+    if (maZgode()) {
+      try {
+        const z = sessionStorage.getItem(ZRODLO_KLUCZ);
+        if (z) return JSON.parse(z);
+      } catch {}
+    }
+    return zrodloTeraz();
+  }
+  zapiszZrodlo();
+  document.addEventListener('dpv-zgoda', zapiszZrodlo);
+
+  // Wynik kalkulatora: z tej samej strony (zdarzenie) albo z /dotacje (?kalk=...&moc=...)
+  function dolaczKalkulator(opis: string, mocKWp?: number) {
+    kalkPole.value = opis.slice(0, 300);
+    (document.getElementById('kalk-opis') as HTMLElement).textContent = kalkPole.value;
+    kalkBlok.hidden = !opis;
+    if (mocKWp && !Number.isNaN(mocKWp)) {
+      const wartosc = mocKWp <= 5 ? 'do 5 kWp' : mocKWp <= 10 ? '5-10 kWp' : 'ponad 10 kWp';
+      const radio = form.querySelector<HTMLInputElement>(`input[name="moc"][value="${wartosc}"]`);
+      if (radio) radio.checked = true;
+      const pv = form.querySelector<HTMLInputElement>('input[name="pv"]:checked');
+      if (!pv) {
+        const bez = form.querySelector<HTMLInputElement>('input[name="pv"][value="Tak, bez magazynu"]');
+        if (bez) bez.checked = true;
+      }
+    }
+  }
+  document.addEventListener('dpv-kalkulator', (e) => {
+    const d = (e as CustomEvent).detail as { opis: string; mocKWp: number };
+    dolaczKalkulator(d.opis, d.mocKWp);
+  });
+  const parametry = new URLSearchParams(location.search);
+  if (parametry.get('kalk')) dolaczKalkulator(parametry.get('kalk')!, parseFloat(parametry.get('moc') || ''));
+  document.getElementById('kalk-usun')?.addEventListener('click', () => dolaczKalkulator(''));
+
+  // Walidacja
+  const blad = (nazwa: string, tekst: string | null) => {
+    const el = form.querySelector<HTMLElement>(`[data-blad="${nazwa}"]`);
+    const pole = form.querySelector<HTMLInputElement>(`[name="${nazwa}"]`);
+    if (el) {
+      if (tekst) el.textContent = tekst;
+      el.classList.toggle('hidden', !tekst);
+    }
+    if (pole && pole.type !== 'radio') pole.setAttribute('aria-invalid', tekst ? 'true' : 'false');
+    return !tekst;
+  };
+  const cyfry = (v: string) => v.replace(/\D/g, '');
+  function sprawdz(): boolean {
+    let ok = true;
+    let pierwszy: HTMLElement | null = null;
+    const zaznacz = (wynik: boolean, el: HTMLElement | null) => {
+      if (!wynik) {
+        ok = false;
+        pierwszy ??= el;
+      }
+    };
+    for (const nazwa of ['pv', 'moc', 'rachunek', 'termin']) {
+      const wybrane = form.querySelector(`input[name="${nazwa}"]:checked`);
+      zaznacz(blad(nazwa, wybrane ? null : 'Wybierz jedną odpowiedź.'), form.querySelector(`input[name="${nazwa}"]`));
+    }
+    const v = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+    zaznacz(blad('name', v('name').length >= 2 ? null : 'Wpisz imię.'), form.querySelector('[name="name"]'));
+    const tel = cyfry(v('phone'));
+    const telOk = tel.length === 9 || (tel.length === 11 && tel.startsWith('48'));
+    zaznacz(blad('phone', telOk ? null : 'Wpisz numer telefonu (9 cyfr).'), form.querySelector('[name="phone"]'));
+    zaznacz(blad('email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email')) ? null : 'Wpisz poprawny adres e-mail.'), form.querySelector('[name="email"]'));
+    zaznacz(blad('zip', cyfry(v('zip')).length === 5 ? null : 'Wpisz kod w formacie 00-000.'), form.querySelector('[name="zip"]'));
+    const zgoda = (form.elements.namedItem('consent') as HTMLInputElement).checked;
+    zaznacz(blad('consent', zgoda ? null : 'Potrzebujemy zgody, żeby oddzwonić.'), form.querySelector('[name="consent"]'));
+    if (pierwszy) (pierwszy as HTMLElement).focus();
+    return ok;
+  }
+  form.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name) blad(t.name, null);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    bladWysylki.classList.add('hidden');
+    if (!sprawdz()) return;
+
+    const eventId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const cel = `/co-dalej?e=${encodeURIComponent(eventId)}`;
+    const dane = new FormData(form);
+
+    // Pułapka na boty: wypełnione ukryte pole = udajemy sukces, nic nie wysyłamy.
+    if (String(dane.get('company') || '').trim()) {
+      location.href = cel;
+      return;
+    }
+
+    const zip = cyfry(String(dane.get('zip')));
+    const wpis: Record<string, string> = {
+      name: String(dane.get('name')).trim(),
+      phone: String(dane.get('phone')).trim(),
+      email: String(dane.get('email')).trim(),
+      zip: `${zip.slice(0, 2)}-${zip.slice(2)}`,
+      pv: String(dane.get('pv')),
+      moc: String(dane.get('moc')),
+      rachunek: String(dane.get('rachunek')),
+      termin: String(dane.get('termin')),
+      kalkulator: String(dane.get('kalkulator') || ''),
+      consent: 'tak',
+      event_id: eventId,
+      strona: location.pathname,
+      ...zrodlo(),
+    };
+
+    const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const napis = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Wysyłanie...';
+
+    // Przy chwilowym błędzie sieci próbujemy drugi raz; ewentualny duplikat n8n oznaczy po numerze.
+    let wyslane = false;
+    for (let proba = 0; proba < 2 && !wyslane; proba++) {
+      if (proba) await new Promise((r) => setTimeout(r, 1500));
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(wpis),
+        });
+        wyslane = res.ok;
+      } catch {
+        wyslane = false;
+      }
+    }
+
+    if (wyslane) {
+      location.href = cel;
+      return;
+    }
+    btn.disabled = false;
+    btn.textContent = napis;
+    bladWysylki.textContent = 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie za chwilę albo zadzwoń: 600 134 678.';
+    bladWysylki.classList.remove('hidden');
+  });
+</script>

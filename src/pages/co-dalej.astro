@@ -1,0 +1,95 @@
+---
+// Strona po wysłaniu formularza (i link z ekranu podziękowania w formularzach Mety).
+// Cel: mniej strat "brak kontaktu" (18% w CRM): zapisz numer, przygotuj się do rozmowy.
+// Lead dla piksela odpala Zgoda.astro (tylko ze zgodą i tylko z ?e=<eventID>).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { FIRMA, ODDZWONIENIE_H, DNI_WOLNE } from '../config/firma';
+
+const przygotuj = [
+  'Moc paneli w kWp (z umowy albo z aplikacji falownika).',
+  'Ostatni rachunek za prąd albo roczne zużycie.',
+  'Sposób rozliczenia z siecią: net-billing czy net-metering.',
+  'Gdzie mógłby stanąć magazyn: garaż, pomieszczenie techniczne.',
+];
+const dalej = [
+  { t: 'Telefon od nas', o: `W dni robocze w ciągu ${ODDZWONIENIE_H} godzin, z numeru ${FIRMA.telefonCzytelny}.` },
+  { t: 'Dobór i wycena', o: 'Dobieramy magazyn pod Twoje panele i liczymy, ile dotacji dostaniesz.' },
+  { t: 'Montaż', o: 'Ustalamy termin. Montaż własną ekipą trwa jeden dzień.' },
+  { t: 'Wniosek o dotację', o: 'Kompletujemy dokumenty i przygotowujemy wniosek za Ciebie.' },
+];
+---
+<BaseLayout title="Dziękujemy, mamy Twoje zgłoszenie | DoradcyPV" description="Co dalej po wysłaniu zgłoszenia do DoradcyPV." canonicalPath="/co-dalej" noindex>
+  <Nav />
+  <main id="tresc" class="pb-24 pt-36 lg:pb-32 lg:pt-44">
+    <div class="kontener grid gap-14 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-7">
+        <p class="eyebrow">Zgłoszenie wysłane</p>
+        <h1 class="naglowek-l mt-6">Dziękujemy. Mamy Twoje zgłoszenie.</h1>
+        <p id="co-dalej-oddzwonienie" class="lead mt-6 text-atrament/75">
+          W dni robocze oddzwaniamy w ciągu {ODDZWONIENIE_H} godzin.
+        </p>
+
+        <div class="mt-10 rounded-[1.5rem] bg-las p-7 text-krem-jasny sm:p-9">
+          <p class="text-sm text-krem-jasny/65">Zadzwonimy z numeru</p>
+          <p class="mt-1 font-heading text-4xl font-semibold tracking-[-0.02em] liczby">{FIRMA.telefonCzytelny}</p>
+          <p class="mt-4 max-w-md leading-relaxed text-krem-jasny/75">Zapisz go w kontaktach, żeby wiedzieć, kto dzwoni. Jeśli nie odbierzesz, oddzwoń śmiało.</p>
+          <div class="mt-7 grid gap-3 sm:grid-cols-2">
+            <a href="/doradcypv.vcf" download="DoradcyPV.vcf" class="btn btn-jasny">Zapisz numer w kontaktach</a>
+            <a href={`tel:${FIRMA.telefon}`} class="btn btn-obrys-jasny">Zadzwoń teraz</a>
+          </div>
+        </div>
+
+        <h2 class="naglowek-m mt-14">Co przygotować do rozmowy</h2>
+        <ul class="mt-5 border-t linia">
+          {przygotuj.map((p) => (
+            <li class="flex gap-4 border-b linia py-4 leading-relaxed">
+              <svg viewBox="0 0 20 20" class="mt-1 h-4 w-4 shrink-0 text-szalwia-ciemna" fill="currentColor" aria-hidden="true"><path d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z"/></svg>
+              <span>{p}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-5 text-sm text-atrament/70">Nie masz wszystkiego pod ręką? Nic nie szkodzi, ustalimy to razem przez telefon.</p>
+      </div>
+
+      <aside class="lg:col-span-5">
+        <div class="rounded-[1.5rem] border linia bg-krem-jasny p-7 sm:p-9 lg:sticky lg:top-28">
+          <h2 class="font-heading text-xl font-semibold">Co dalej</h2>
+          <ol class="mt-6 space-y-6">
+            {dalej.map((k, i) => (
+              <li class="flex gap-4">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-las font-heading text-sm font-semibold text-krem-jasny liczby">{i + 1}</span>
+                <div>
+                  <p class="font-heading font-semibold">{k.t}</p>
+                  <p class="mt-1 text-sm leading-relaxed text-atrament/70">{k.o}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <a href="/dotacje/przydomowe-magazyny-energii-2026" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-las underline decoration-las/30 underline-offset-4 hover:decoration-las">Zasady dotacji PME2 w skrócie</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script define:vars={{ DNI_WOLNE, ODDZWONIENIE_H }} is:inline>
+  (function () {
+    var el = document.getElementById('co-dalej-oddzwonienie');
+    if (!el) return;
+    var fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' });
+    function wolny(d) {
+      var iso = fmt.format(d);
+      var dzien = new Date(iso + 'T12:00:00Z').getUTCDay();
+      return dzien === 0 || dzien === 6 || DNI_WOLNE.indexOf(iso) >= 0;
+    }
+    var teraz = new Date();
+    if (!wolny(teraz)) return;
+    var d = new Date(teraz.getTime());
+    for (var i = 0; i < 14 && wolny(d); i++) d = new Date(d.getTime() + 86400000);
+    var nazwa = new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+    el.textContent = 'Dziś nie pracujemy, więc oddzwonimy w najbliższy dzień roboczy: ' + nazwa + '. W dni robocze oddzwaniamy w ciągu ' + ODDZWONIENIE_H + ' godzin.';
+  })();
+</script>

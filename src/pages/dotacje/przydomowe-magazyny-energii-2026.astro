@@ -2,8 +2,10 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
+import MobilnyPasek from '../../components/MobilnyPasek.astro';
 import KalkulatorDotacji from '../../components/KalkulatorDotacji.astro';
 import { PME2, zl, dataPL } from '../../config/dotacje';
+import { FIRMA } from '../../config/firma';
 
 const w = PME2.wykorzystanie;
 
@@ -18,7 +20,7 @@ const faqItems = [
   },
   {
     q: `Dlaczego ${zl(PME2.maxMagazynEnergii)}, a nie ${zl(PME2.maxNaPPE)}?`,
-    a: `Program daje maksymalnie ${zl(PME2.maxNaPPE)} na jeden punkt poboru energii, ale ostatni 1 000 zł przysługuje wyłącznie na magazyn ciepła (zbiornik na wodę). Dla samego magazynu energii maksimum to ${zl(PME2.maxMagazynEnergii)} i tę kwotę podajemy.`,
+    a: `Program daje maksymalnie ${zl(PME2.maxNaPPE)} na jeden punkt poboru energii, ale ostatni 1\u00A0000\u00A0zł przysługuje wyłącznie na magazyn ciepła (zbiornik na wodę). Dla samego magazynu energii maksimum to ${zl(PME2.maxMagazynEnergii)} i tę kwotę podajemy.`,
   },
   {
     q: 'Kto może złożyć wniosek?',
@@ -55,8 +57,8 @@ const faqSchema = {
   '@type': 'FAQPage',
   mainEntity: faqItems.map((item) => ({
     '@type': 'Question',
-    name: item.q,
-    acceptedAnswer: { '@type': 'Answer', text: item.a },
+    name: item.q.replace(/\u00A0/g, ' '),
+    acceptedAnswer: { '@type': 'Answer', text: item.a.replace(/\u00A0/g, ' ') },
   })),
 };
 ---
@@ -67,101 +69,113 @@ const faqSchema = {
   canonicalPath="/dotacje/przydomowe-magazyny-energii-2026"
   ogImage="/og/pme2.jpg"
 >
-  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   <Nav />
 
-  <main class="min-h-screen bg-gray-50 pt-24 pb-20">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-
-      <a href="/" class="inline-flex items-center gap-2 text-brand-primary font-body text-sm font-medium hover:text-brand-secondary transition-colors mb-6">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-        </svg>
-        Wróć na stronę główną
-      </a>
-
-      <p class="font-body text-xs text-slate-500 mb-3">Zasady sprawdzone na stronie programu: {dataPL(PME2.sprawdzono)}</p>
-
-      <h1 class="font-heading font-extrabold text-3xl sm:text-4xl text-brand-dark mb-4">
-        PME2: dotacja do magazynu energii. Nabór trwa do {dataPL(PME2.naborDo)}
-      </h1>
-      <p class="font-body text-slate-600 text-base leading-relaxed mb-8">
-        Przydomowe Magazyny Energii (część 2) to program NFOŚiGW, który dopłaca do magazynu energii
-        przy istniejącej fotowoltaice. Poniżej najważniejsze zasady w skrócie, bez obietnic bez pokrycia.
-        Ta strona ma Ci pomóc sprawdzić, czy i ile dostaniesz, zanim zaczniesz zbierać oferty.
-      </p>
-
-      <div class="rounded-2xl border p-6 sm:p-8 mb-8 bg-brand-light text-brand-secondary border-brand-primary/30">
-        <p class="font-heading font-bold text-lg mb-2">Nabór trwa</p>
-        <p class="font-body text-sm leading-relaxed">
-          Wnioski są przyjmowane od {dataPL(PME2.naborOd)} do {dataPL(PME2.naborDo)} w Generatorze Wniosków
-          o Dofinansowanie (GWD). Do {dataPL(w.stanNa)} złożono {w.wnioski.toLocaleString('pl-PL')} wnioski
-          na ponad {w.kwotaMlnZl} mln zł, czyli {w.procentBudzetu.toLocaleString('pl-PL')}% budżetu programu.
-        </p>
+  <main id="tresc">
+    <header class="bg-las pb-20 pt-36 text-krem-jasny lg:pb-24 lg:pt-44">
+      <div class="kontener">
+        <nav aria-label="Okruszki" class="text-sm text-krem-jasny/60">
+          <a href="/" class="hover:text-krem-jasny">Strona główna</a> <span class="mx-2">/</span> <span>Dotacja PME2</span>
+        </nav>
+        <p class="eyebrow eyebrow-jasny mt-10">Poradnik · zasady sprawdzone {dataPL(PME2.sprawdzono)}</p>
+        <h1 class="naglowek-xl mt-6 max-w-[16ch]">PME2: dotacja do magazynu energii</h1>
+        <div class="mt-10 grid gap-10 lg:grid-cols-12">
+          <p class="lead text-krem-jasny/75 lg:col-span-6">
+            Przydomowe Magazyny Energii (część 2) to program NFOŚiGW, który dopłaca do magazynu energii przy istniejącej fotowoltaice.
+            Poniżej najważniejsze zasady w skrócie, żebyś mógł sprawdzić, czy i ile dostaniesz, zanim zaczniesz zbierać oferty.
+          </p>
+          <dl class="grid grid-cols-2 gap-x-6 gap-y-6 border-t linia-jasna pt-6 lg:col-span-5 lg:col-start-8">
+            <div>
+              <dt class="text-sm text-krem-jasny/60">Nabór trwa do</dt>
+              <dd class="mt-1 font-heading text-2xl font-semibold liczby">{dataPL(PME2.naborDo)}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-krem-jasny/60">Na magazyn energii</dt>
+              <dd class="mt-1 font-heading text-2xl font-semibold text-zloto liczby">do {zl(PME2.maxMagazynEnergii)}</dd>
+            </div>
+            <div class="col-span-2">
+              <dt class="text-sm text-krem-jasny/60">Wykorzystanie budżetu (stan na {dataPL(w.stanNa)})</dt>
+              <dd class="mt-1 text-krem-jasny/85">{w.wnioski.toLocaleString('pl-PL')} wniosków na ponad {w.kwotaMlnZl} mln zł, czyli {w.procentBudzetu.toLocaleString('pl-PL')}% budżetu</dd>
+            </div>
+          </dl>
+        </div>
       </div>
+    </header>
 
-      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm divide-y divide-stone-100 mb-8">
-        {faqItems.map((item, i) => (
-          <div class="p-6 sm:p-8">
-            <h2 class="font-heading font-bold text-lg text-brand-dark mb-3 flex items-center gap-2">
-              <span class="inline-flex items-center justify-center w-7 h-7 bg-brand-light text-brand-primary rounded-full text-sm font-bold shrink-0">{i + 1}</span>
-              {item.q}
-            </h2>
-            <p class="font-body text-slate-600 text-sm leading-relaxed">{item.a}</p>
+    <section class="py-20 lg:py-28">
+      <div class="kontener grid gap-14 lg:grid-cols-12 lg:gap-16">
+        <div class="lg:col-span-7">
+          {faqItems.map((item, i) => (
+            <article class="border-t linia py-9 first:border-t-0 first:pt-0">
+              <h2 class="flex gap-4 font-heading text-xl font-semibold leading-snug tracking-[-0.015em] sm:text-2xl">
+                <span class="w-7 shrink-0 text-base font-medium text-szalwia-ciemna liczby sm:pt-1">{String(i + 1).padStart(2, '0')}</span>
+                <span>{item.q}</span>
+              </h2>
+              <p class="mt-3 pl-11 leading-relaxed text-atrament/75">{item.a}</p>
+            </article>
+          ))}
+          <p class="mt-6 border-t linia pt-8 text-sm leading-relaxed text-atrament/70">
+            To skrót najważniejszych zasad, nie regulamin programu. Pełne, wiążące warunki są na oficjalnej stronie programu:
+            <a href={PME2.zrodloUrl} target="_blank" rel="noopener noreferrer" class="font-medium text-las underline underline-offset-2">przydomowemagazyny.gov.pl</a>
+          </p>
+        </div>
+
+        <aside class="lg:col-span-5">
+          <div class="space-y-5 lg:sticky lg:top-28">
+            <div class="rounded-[1.5rem] border linia bg-krem-jasny p-7">
+              <h2 class="font-heading text-lg font-semibold">Maksymalna dotacja do magazynu energii</h2>
+              <table class="mt-5 w-full text-sm liczby">
+                <tbody>
+                  <tr class="border-b linia">
+                    <td class="py-3 pr-4 text-atrament/70">Magazyn energii, net-billing (do {PME2.stawkaZaKWh} zł za 1 kWh)</td>
+                    <td class="py-3 text-right font-semibold">{zl(PME2.limitNetBilling)}</td>
+                  </tr>
+                  <tr class="border-b linia">
+                    <td class="py-3 pr-4 text-atrament/70">Magazyn albo falownik hybrydowy wyprodukowany w UE</td>
+                    <td class="py-3 text-right font-semibold">{zl(PME2.premiaUE)}</td>
+                  </tr>
+                  <tr>
+                    <td class="pt-4 font-heading font-semibold">Razem maksymalnie</td>
+                    <td class="pt-4 text-right font-heading text-2xl font-semibold text-las">{zl(PME2.maxMagazynEnergii)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="mt-5 text-xs leading-relaxed text-atrament/70">
+                Zawsze do {PME2.procentKosztow * 100}% ceny magazynu. Przy net-meteringu limit na magazyn to {zl(PME2.limitNetMetering)}. Koszty liczą się od {dataPL(PME2.kosztyOd)}.
+              </p>
+            </div>
+            <div class="rounded-[1.5rem] bg-las p-7 text-krem-jasny">
+              <h2 class="font-heading text-xl font-semibold tracking-[-0.015em]">Policzymy to dla Twojego domu</h2>
+              <p class="mt-3 leading-relaxed text-krem-jasny/75">
+                Dobierzemy magazyn pod warunki programu, zamontujemy go własną ekipą i przygotujemy komplet dokumentów do wniosku.
+              </p>
+              <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                <a href="/#wycena" class="btn btn-jasny">Bezpłatna wycena</a>
+                <a href={`tel:${FIRMA.telefon}`} class="btn btn-obrys-jasny liczby">{FIRMA.telefonCzytelny}</a>
+              </div>
+            </div>
           </div>
-        ))}
+        </aside>
       </div>
+    </section>
 
-      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 sm:p-8 mb-8">
-        <h2 class="font-heading font-bold text-lg text-brand-dark mb-4">Maksymalna dotacja do magazynu energii</h2>
-        <table class="w-full text-sm">
-          <tbody>
-            <tr class="border-b border-stone-100">
-              <td class="py-3 font-body text-slate-600">Magazyn energii, net-billing (do {PME2.stawkaZaKWh} zł za 1 kWh)</td>
-              <td class="py-3 font-body text-right font-semibold text-brand-dark">{zl(PME2.limitNetBilling)}</td>
-            </tr>
-            <tr class="border-b border-stone-100">
-              <td class="py-3 font-body text-slate-600">Magazyn albo falownik hybrydowy wyprodukowany w UE</td>
-              <td class="py-3 font-body text-right font-semibold text-brand-dark">{zl(PME2.premiaUE)}</td>
-            </tr>
-            <tr>
-              <td class="py-3 font-heading font-bold text-brand-dark">Razem maksymalnie</td>
-              <td class="py-3 font-heading text-right font-extrabold text-brand-primary text-lg">{zl(PME2.maxMagazynEnergii)}</td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="font-body text-xs text-slate-500 mt-4">
-          Zawsze do {PME2.procentKosztow * 100}% ceny magazynu. Przy net-meteringu limit na magazyn to {zl(PME2.limitNetMetering)}.
-          Koszty liczą się od {dataPL(PME2.kosztyOd)}.
-        </p>
-      </div>
-
-      <p class="font-body text-sm text-slate-600 mb-12">
-        To skrót najważniejszych zasad, nie regulamin programu. Pełne, wiążące warunki są na oficjalnej stronie programu:
-        {' '}
-        <a href={PME2.zrodloUrl} target="_blank" rel="noopener noreferrer" class="text-brand-primary underline hover:no-underline">przydomowemagazyny.gov.pl</a>
-      </p>
-    </div>
-
-    <KalkulatorDotacji />
-
-    <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-      <div class="rounded-3xl bg-brand-dark text-white p-8 sm:p-10">
-        <h2 class="font-heading font-extrabold text-2xl sm:text-3xl mb-3">Policzymy to dla Twojego domu</h2>
-        <p class="font-body text-white/70 mb-6">
-          Dobierzemy magazyn pod warunki programu, zamontujemy go własną ekipą i przygotujemy komplet dokumentów do wniosku.
-        </p>
-        <div class="flex flex-col sm:flex-row gap-3">
-          <a href="/#kontakt" class="inline-flex items-center justify-center px-6 py-3.5 bg-brand-primary hover:bg-brand-primary-dark text-white font-heading font-semibold text-sm rounded-xl transition-all">
-            Bezpłatna wycena magazynu
-          </a>
-          <a href="tel:+48600134678" class="inline-flex items-center justify-center px-6 py-3.5 border border-white/30 hover:bg-white/10 text-white font-heading font-semibold text-sm rounded-xl transition-all">
-            Zadzwoń: 600 134 678
-          </a>
+    <section id="kalkulator" class="bg-las py-20 text-krem-jasny lg:py-28">
+      <div class="kontener grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div class="lg:col-span-5">
+          <p class="eyebrow eyebrow-jasny">Kalkulator</p>
+          <h2 class="naglowek-l mt-5">Policz swoją dotację</h2>
+          <p class="lead mt-6 text-krem-jasny/75">
+            Ustaw moc paneli i pojemność magazynu. Kalkulator sprawdzi warunek {PME2.kWhNaKWp} kWh na 1 kWp i policzy dotację według zasad programu.
+          </p>
+        </div>
+        <div class="lg:col-span-7">
+          <KalkulatorDotacji />
         </div>
       </div>
     </section>
   </main>
 
   <Footer />
+  <MobilnyPasek />
 </BaseLayout>

@@ -1,233 +1,53 @@
 ---
+import ObrazAI from './ObrazAI.astro';
+import dom from '../assets/ai/dom_wieczor.jpg';
+import { PME2, zl } from '../config/dotacje';
+import { ODDZWONIENIE_H } from '../config/firma';
+
+const fakty = [
+  { liczba: `do ${zl(PME2.maxMagazynEnergii)}`, opis: 'dotacji na magazyn z programu PME2', pieniadze: true },
+  { liczba: '1 dzień', opis: 'trwa montaż magazynu' },
+  { liczba: 'Własne ekipy', opis: 'z Wielkopolski, bez podwykonawców' },
+  { liczba: 'Wniosek', opis: 'przygotujemy za Ciebie, z kompletem załączników' },
+];
 ---
+<section class="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-las-gleboki text-krem-jasny lg:max-h-[62rem]">
+  <ObrazAI
+    src={dom}
+    alt="Nowoczesny dom jednorodzinny z panelami na dachu, o zmierzchu, w oknach ciepłe światło"
+    sizes="100vw"
+    priorytet
+    class="absolute inset-0 -z-20"
+    imgClass="object-[68%_50%] lg:object-center"
+  />
+  <div class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(24_30_22/0.45)_0%,rgb(24_30_22/0.25)_30%,rgb(24_30_22/0.8)_72%,rgb(24_30_22/0.95)_100%)] lg:bg-[linear-gradient(90deg,rgb(24_30_22/0.86)_0%,rgb(24_30_22/0.6)_38%,rgb(24_30_22/0.05)_70%),linear-gradient(0deg,rgb(24_30_22/0.85)_0%,rgb(24_30_22/0)_32%)]"></div>
 
-<section id="kontakt" class="relative min-h-screen flex items-center pt-20 overflow-hidden">
-  <!-- Background -->
-  <div class="absolute inset-0 bg-gradient-to-br from-brand-light via-white to-stone-100"></div>
-  <div class="absolute top-20 right-0 w-96 h-96 bg-brand-primary/10 rounded-full blur-3xl"></div>
-  <div class="absolute bottom-0 left-0 w-80 h-80 bg-brand-accent/10 rounded-full blur-3xl"></div>
-
-  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 w-full">
-    <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-
-      <!-- Left: Copy -->
-      <div>
-        <div class="inline-flex items-center gap-2 bg-brand-light text-brand-secondary font-body text-sm font-medium px-4 py-1.5 rounded-full mb-6">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
-          </svg>
-          Niezależni eksperci od fotowoltaiki
-        </div>
-
-        <h1 class="font-heading font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-tight mb-6">
-          Obniż rachunki za prąd
-          <span class="text-gradient"> nawet o 90%</span>
-        </h1>
-
-        <p class="font-body text-lg sm:text-xl text-slate-600 mb-8 max-w-xl">
-          Fotowoltaika z magazynem energii dla domów jednorodzinnych. Pomagamy z dofinansowaniem. <strong class="text-brand-dark">Bezpłatna wycena w 24h.</strong>
-        </p>
-
-        <!-- Trust badges mobile -->
-        <div class="flex flex-wrap gap-4 mb-8 lg:mb-0">
-          <div class="flex items-center gap-2 text-sm text-slate-600">
-            <svg class="w-5 h-5 text-brand-primary" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-            </svg>
-            Najniższa cena
-          </div>
-          <div class="flex items-center gap-2 text-sm text-slate-600">
-            <svg class="w-5 h-5 text-brand-primary" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-            </svg>
-            Oddzwonimy w 1h
-          </div>
-          <div class="flex items-center gap-2 text-sm text-slate-600">
-            <svg class="w-5 h-5 text-brand-primary" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-            </svg>
-            Pomoc z dotacjami
-          </div>
-        </div>
+  <div class="kontener flex flex-1 flex-col justify-end pb-8 pt-32 lg:justify-center lg:pb-12 lg:pt-40">
+    <div class="max-w-[40rem]">
+      <p class="eyebrow eyebrow-jasny">Magazyny energii z dotacją PME2</p>
+      <h1 class="naglowek-xl mt-6">
+        Magazyn energii do Twoich paneli.
+        <span class="block text-krem-jasny/70">Z dotacją do <span class="text-zloto liczby whitespace-nowrap">{zl(PME2.maxMagazynEnergii)}</span>.</span>
+      </h1>
+      <p class="lead mt-7 max-w-[34rem] text-krem-jasny/80">
+        Dobieramy magazyn pod warunki programu, montujemy go własną ekipą w jeden dzień i przygotowujemy wniosek o dotację za Ciebie.
+      </p>
+      <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+        <a href="#wycena" class="btn btn-jasny">Bezpłatna wycena</a>
+        <a href="#kalkulator" class="btn btn-obrys-jasny">Policz swoją dotację</a>
       </div>
-
-      <!-- Right: Form -->
-      <div class="bg-white rounded-3xl shadow-xl shadow-stone-200/50 p-6 sm:p-8 border border-stone-200">
-        <div class="text-center mb-6">
-          <h2 class="font-heading font-bold text-xl sm:text-2xl text-brand-dark mb-1">Zamów bezpłatną wycenę</h2>
-          <p class="font-body text-sm text-slate-500">Oddzwonimy w ciągu godziny</p>
-        </div>
-
-        <div id="form-success" class="hidden text-center py-8">
-          <div class="inline-flex items-center justify-center w-16 h-16 bg-brand-light rounded-full mb-4">
-            <svg class="w-8 h-8 text-brand-primary" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-            </svg>
-          </div>
-          <h3 class="font-heading font-bold text-xl text-brand-dark mb-2">Dziękujemy!</h3>
-          <p class="font-body text-slate-600 text-sm">Otrzymaliśmy Twoje zgłoszenie. Oddzwonimy w ciągu godziny.</p>
-        </div>
-
-        <form action="https://formspree.io/f/mbdanlkp" method="POST" class="space-y-4" id="lead-form">
-          <div>
-            <label for="name" class="block font-body text-sm font-medium text-slate-700 mb-1">Imię</label>
-            <input
-              type="text"
-              id="name"
-              name="name"
-              required
-              placeholder="Jan"
-              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-primary focus:ring-4 focus:ring-brand-light outline-none transition-all font-body text-sm"
-            />
-          </div>
-
-          <div>
-            <label for="phone" class="block font-body text-sm font-medium text-slate-700 mb-1">Telefon</label>
-            <input
-              type="tel"
-              id="phone"
-              name="phone"
-              required
-              placeholder="+48 600 000 000"
-              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-primary focus:ring-4 focus:ring-brand-light outline-none transition-all font-body text-sm"
-            />
-          </div>
-
-          <div>
-            <label for="email" class="block font-body text-sm font-medium text-slate-700 mb-1">
-              E-mail
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              required
-              placeholder="jan.kowalski@gmail.com"
-              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-primary focus:ring-4 focus:ring-brand-light outline-none transition-all font-body text-sm"
-            />
-          </div>
-
-          <div>
-            <label for="zip" class="block font-body text-sm font-medium text-slate-700 mb-1">Kod pocztowy</label>
-            <input
-              type="text"
-              id="zip"
-              name="zip"
-              required
-              placeholder="60-001"
-              pattern="[0-9]{2}-[0-9]{3}"
-              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-primary focus:ring-4 focus:ring-brand-light outline-none transition-all font-body text-sm"
-            />
-          </div>
-
-          <div>
-            <label for="roof" class="block font-body text-sm font-medium text-slate-700 mb-1">Typ dachu</label>
-            <select
-              id="roof"
-              name="roof"
-              required
-              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-primary focus:ring-4 focus:ring-brand-light outline-none transition-all font-body text-sm bg-white"
-            >
-              <option value="" disabled selected>Wybierz typ dachu</option>
-              <option value="skosny">Skośny (dwuspadowy)</option>
-              <option value="plaski">Płaski</option>
-              <option value="wielospadowy">Wielospadowy</option>
-              <option value="inny">Inny</option>
-            </select>
-          </div>
-
-          <!-- GDPR consent checkbox -->
-          <div class="flex items-start gap-3">
-            <input
-              type="checkbox"
-              id="consent"
-              name="consent"
-              required
-              class="mt-0.5 w-4 h-4 shrink-0 rounded border-slate-300 text-brand-primary focus:ring-brand-primary focus:ring-2 cursor-pointer"
-            />
-            <label for="consent" class="font-body text-xs text-slate-500 leading-relaxed cursor-pointer">
-              Wyrażam zgodę na przetwarzanie moich danych osobowych przez DoradcyPV w celu przygotowania wyceny instalacji fotowoltaicznej i kontaktu w sprawie oferty. Zapoznałem/am się z <a href="/polityka-prywatnosci" class="text-brand-primary hover:underline">polityką prywatności</a>.
-            </label>
-          </div>
-
-          <!-- Pulapka na boty: czlowiek tego nie widzi i nie wypelni.
-               Gdy pole przyjdzie niepuste, n8n odrzuca zgloszenie. -->
-          <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
-            <label for="company">Nie wypełniaj tego pola</label>
-            <input type="text" id="company" name="company" tabindex="-1" autocomplete="off" />
-          </div>
-
-          <button
-            type="submit"
-            class="w-full px-6 py-4 bg-brand-primary hover:bg-brand-primary-dark text-white font-heading font-bold text-base rounded-xl transition-all duration-200 shadow-lg shadow-stone-300/50 hover:shadow-xl hover:shadow-stone-300/50 cursor-pointer"
-          >
-            Zamów bezpłatną wycenę
-          </button>
-
-          <p class="text-center text-xs text-slate-400 font-body">
-            Twoje dane są bezpieczne. Nie udostępniamy ich nikomu.
-          </p>
-        </form>
-      </div>
+      <p class="mt-5 text-sm text-krem-jasny/60">W dni robocze oddzwaniamy w ciągu {ODDZWONIENIE_H} godzin.</p>
     </div>
   </div>
+
+  <div class="kontener pb-10 lg:pb-12">
+    <dl class="grid grid-cols-2 border-t linia-jasna lg:grid-cols-4">
+      {fakty.map((f, i) => (
+        <div class={`pt-5 pr-4 ${i % 2 === 1 ? 'pl-4 border-l linia-jasna' : ''} ${i >= 2 ? 'mt-5 lg:mt-0' : ''} ${i === 2 ? 'lg:pl-4 lg:border-l linia-jasna' : ''}`}>
+          <dt class={`font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl liczby ${f.pieniadze ? 'text-zloto' : ''}`}>{f.liczba}</dt>
+          <dd class="mt-1 text-sm leading-snug text-krem-jasny/65">{f.opis}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
 </section>
-
-<script>
-  const form = document.getElementById('lead-form') as HTMLFormElement;
-  const success = document.getElementById('form-success');
-
-  // Glowna droga: n8n -> Telegram + arkusz + CRM (tak jak leady z Meta).
-  // Formspree (form.action) zostaje jako zapas, gdyby n8n nie odpowiedzial.
-  const N8N_WEBHOOK = 'https://siamko21.app.n8n.cloud/webhook/doradcypv-form';
-
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
-    const napis = btn?.textContent ?? '';
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = 'Wysyłanie...';
-    }
-
-    const dane = new FormData(form);
-    let wyslane = false;
-
-    try {
-      const res = await fetch(N8N_WEBHOOK, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(dane.entries())),
-      });
-      wyslane = res.ok;
-    } catch {
-      wyslane = false;
-    }
-
-    if (!wyslane) {
-      try {
-        const res = await fetch(form.action, {
-          method: 'POST',
-          body: dane,
-          headers: { Accept: 'application/json' },
-        });
-        wyslane = res.ok;
-      } catch {
-        wyslane = false;
-      }
-    }
-
-    if (wyslane) {
-      form.classList.add('hidden');
-      success?.classList.remove('hidden');
-      return;
-    }
-
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = napis;
-    }
-    alert('Nie udało się wysłać zgłoszenia. Spróbuj ponownie za chwilę albo zadzwoń do nas.');
-  });
-</script>

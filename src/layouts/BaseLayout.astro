@@ -1,30 +1,51 @@
 ---
+import '@fontsource-variable/outfit';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+// Nagłówek hero jest elementem LCP: czcionkę nagłówków wczytujemy od razu (polskie litery są w latin-ext).
+import outfitLatin from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
+import outfitLatinExt from '@fontsource-variable/outfit/files/outfit-latin-ext-wght-normal.woff2?url';
+import Zgoda from '../components/Zgoda.astro';
+import { FIRMA, WOJEWODZTWA } from '../config/firma';
+
 interface Props {
   title?: string;
   description?: string;
   canonicalPath?: string;
   ogImage?: string;
+  noindex?: boolean;
 }
 
 const {
-  title = "DoradcyPV — Niezależni eksperci od fotowoltaiki",
-  description = "Fotowoltaika z magazynem energii dla domów jednorodzinnych. Mazowieckie, Wielkopolskie, Kujawsko-Pomorskie, Łódzkie, Pomorskie, Zachodniopomorskie. Bezpłatna wycena w 24h.",
+  title = 'DoradcyPV - magazyny energii z dotacją do 18 000 zł, własne ekipy',
+  description = 'Magazyn energii do Twoich paneli z dotacją PME2 do 18 000 zł. Dobór pod warunki programu, montaż własną ekipą w 1 dzień i wniosek po naszej stronie. 7 województw, bezpłatna wycena.',
   canonicalPath,
-  ogImage
+  ogImage = '/og/doradcypv.jpg',
+  noindex = false,
 } = Astro.props;
 
 const canonicalURL = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
-const ogImageURL = ogImage ? new URL(ogImage, Astro.site).toString() : undefined;
+const ogImageURL = new URL(ogImage, Astro.site).toString();
 
-const organizationSchema = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "DoradcyPV",
-  legalName: "HONESTO Kinga Różańska",
-  url: "https://doradcypv.pl",
-  logo: "https://doradcypv.pl/logo.png",
-  email: "kontakt@doradcypv.pl",
-  areaServed: ["Mazowieckie", "Wielkopolskie", "Kujawsko-Pomorskie", "Łódzkie", "Pomorskie", "Zachodniopomorskie"],
+const organizacja = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: FIRMA.marka,
+  legalName: FIRMA.nazwaPrawna,
+  url: FIRMA.url,
+  logo: `${FIRMA.url}/favicon-512.png`,
+  email: FIRMA.email,
+  telephone: FIRMA.telefon,
+  taxID: FIRMA.nip,
+  areaServed: WOJEWODZTWA.map((w) => ({ '@type': 'AdministrativeArea', name: `województwo ${w.nazwa}` })),
+  contactPoint: {
+    '@type': 'ContactPoint',
+    telephone: FIRMA.telefon,
+    email: FIRMA.email,
+    contactType: 'customer service',
+    areaServed: 'PL',
+    availableLanguage: 'Polish',
+  },
 };
 ---
 
@@ -32,54 +53,68 @@ const organizationSchema = {
 <html lang="pl">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <link rel="preload" href={outfitLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={outfitLatinExt} as="font" type="font/woff2" crossorigin />
+    <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#2A3226" />
 
-    <link rel="icon" type="image/png" href="/favicon.png" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pl_PL" />
+    <meta property="og:site_name" content="DoradcyPV" />
     <meta property="og:url" content={canonicalURL} />
-    {ogImageURL && <meta property="og:image" content={ogImageURL} />}
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
 
-    <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
-
-    <style is:global>
-      @import "../styles/global.css";
-    </style>
-
-    <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
-
-    <!-- Meta Pixel Code -->
-    <script>
-      !function(f,b,e,v,n,t,s)
-      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-      n.queue=[];t=b.createElement(e);t.async=!0;
-      t.src=v;s=b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t,s)}(window, document,'script',
-      'https://connect.facebook.net/en_US/fbevents.js');
-      fbq('init', '2077225966172621');
-      fbq('track', 'PageView');
-    </script>
-    <noscript><img height="1" width="1" style="display:none"
-      src="https://www.facebook.com/tr?id=2077225966172621&ev=PageView&noscript=1"
-    /></noscript>
-    <!-- End Meta Pixel Code -->
+    <script type="application/ld+json" set:html={JSON.stringify(organizacja)} />
+    <slot name="head" />
   </head>
-  <body class="min-h-screen bg-brand-light text-brand-dark antialiased">
+  <body class="min-h-screen">
+    <a href="#tresc" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-las focus:px-4 focus:py-2 focus:text-krem-jasny">Przejdź do treści</a>
     <slot />
+    <Zgoda />
+    <script>
+      // Sekcje z klasą .pojaw wjeżdżają delikatnie, gdy pojawią się na ekranie.
+      // Odsłaniamy wszystko, czego górna krawędź jest już powyżej dołu ekranu, więc
+      // nic nie zostaje niewidoczne po szybkim przewinięciu albo skoku z menu.
+      let ukryte = [...document.querySelectorAll<HTMLElement>('.pojaw')];
+      let czeka = false;
+      const sprawdz = () => {
+        czeka = false;
+        const granica = window.innerHeight * 0.94;
+        ukryte = ukryte.filter((el) => {
+          if (el.getBoundingClientRect().top < granica) {
+            el.classList.add('widoczne');
+            return false;
+          }
+          return true;
+        });
+        if (!ukryte.length) {
+          window.removeEventListener('scroll', planuj);
+          window.removeEventListener('resize', planuj);
+        }
+      };
+      const planuj = () => {
+        if (!czeka) {
+          czeka = true;
+          requestAnimationFrame(sprawdz);
+        }
+      };
+      window.addEventListener('scroll', planuj, { passive: true });
+      window.addEventListener('resize', planuj, { passive: true });
+      sprawdz();
+    </script>
   </body>
 </html>

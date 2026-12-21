@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { FIRMA } from '../config/firma';
+---
+<BaseLayout title="Nie ma takiej strony | DoradcyPV" description="Nie znaleźliśmy tej strony." noindex>
+  <Nav />
+  <main id="tresc" class="flex min-h-[75vh] items-center pb-24 pt-36">
+    <div class="kontener max-w-3xl">
+      <p class="eyebrow">Błąd 404</p>
+      <h1 class="naglowek-l mt-6">Nie ma takiej strony</h1>
+      <p class="lead mt-6 text-atrament/70">Link mógł się zmienić. Zacznij od strony głównej albo zadzwoń, chętnie pomożemy.</p>
+      <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+        <a href="/" class="btn btn-ciemny">Strona główna</a>
+        <a href="/#kalkulator" class="btn btn-obrys">Kalkulator dotacji</a>
+        <a href={`tel:${FIRMA.telefon}`} class="btn btn-obrys liczby">{FIRMA.telefonCzytelny}</a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

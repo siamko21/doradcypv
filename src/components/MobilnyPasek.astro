@@ -1,0 +1,36 @@
+---
+// Przyklejony pasek na telefonie: zadzwoń / wycena. Chowa się przy hero i przy formularzu.
+import { FIRMA } from '../config/firma';
+---
+<div id="mobilny-pasek" class="fixed inset-x-0 bottom-0 z-40 translate-y-full border-t linia bg-krem-jasny/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md transition-transform duration-300 sm:hidden" aria-hidden="true">
+  <div class="grid grid-cols-2 gap-2.5">
+    <a href={`tel:${FIRMA.telefon}`} class="btn btn-obrys py-3" tabindex="-1">Zadzwoń</a>
+    <a href="/#wycena" class="btn btn-ciemny py-3" tabindex="-1">Bezpłatna wycena</a>
+  </div>
+</div>
+
+<script>
+  const pasek = document.getElementById('mobilny-pasek')!;
+  const wycena = document.getElementById('wycena');
+  const stopka = document.querySelector('footer');
+  let poHero = false;
+  let naFormularzu = false;
+  const odswiez = () => {
+    const pokaz = poHero && !naFormularzu;
+    pasek.classList.toggle('translate-y-full', !pokaz);
+    pasek.setAttribute('aria-hidden', String(!pokaz));
+    pasek.querySelectorAll('a').forEach((a) => a.setAttribute('tabindex', pokaz ? '0' : '-1'));
+  };
+  window.addEventListener('scroll', () => {
+    poHero = window.scrollY > window.innerHeight * 0.75;
+    odswiez();
+  }, { passive: true });
+  const widoczne = new Set<Element>();
+  const obs = new IntersectionObserver((wpisy) => {
+    for (const w of wpisy) (w.isIntersecting ? widoczne.add(w.target) : widoczne.delete(w.target));
+    naFormularzu = widoczne.size > 0;
+    odswiez();
+  });
+  if (wycena) obs.observe(wycena);
+  if (stopka) obs.observe(stopka);
+</script>

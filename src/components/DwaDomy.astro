@@ -1,0 +1,135 @@
+---
+// Koncepcja D3 z raportu ("Dwa takie same domy"). Liczby zawsze z "ok." i dopiskiem o źródle,
+// bez obiecywania kwoty oszczędności.
+import ObrazAI from './ObrazAI.astro';
+import dzien from '../assets/ai/dwa_domy_dzien.jpg';
+import wieczor from '../assets/ai/dwa_domy_wieczor.jpg';
+
+const stany = {
+  poludnie: {
+    lewy: { duzo: 'ok. 0,27 zł', opis: 'dostaje za każdą kWh oddaną do sieci', z: 'Panele', do: 'Sieć' },
+    prawy: { duzo: 'Zatrzymuje', opis: 'nadwyżki ładują magazyn zamiast płynąć do sieci', z: 'Panele', do: 'Magazyn' },
+  },
+  wieczor: {
+    lewy: { duzo: 'ok. 1,28 zł', opis: 'płaci za każdą kWh kupioną z sieci', z: 'Sieć', do: 'Dom' },
+    prawy: { duzo: 'Ma swój prąd', opis: 'wieczorem dom korzysta z energii z magazynu', z: 'Magazyn', do: 'Dom' },
+  },
+};
+---
+<section id="dwa-domy" class="py-24 lg:py-32">
+  <div class="kontener">
+    <div class="grid items-end gap-6 lg:grid-cols-12 lg:gap-12 pojaw">
+      <div class="lg:col-span-7">
+        <p class="eyebrow">Po co magazyn</p>
+        <h2 class="naglowek-l mt-5">Dwa takie same domy. Te same panele. Inny rachunek.</h2>
+      </div>
+      <p class="lead text-atrament/70 lg:col-span-5">
+        Latem w południe panele robią więcej prądu, niż dom zużywa. Bez magazynu nadwyżka idzie do sieci za grosze, a wieczorem dom kupuje prąd z powrotem, kilka razy drożej.
+      </p>
+    </div>
+
+    <div class="mt-12 pojaw" data-dwa-domy>
+      <div role="tablist" aria-label="Pora dnia" class="inline-flex rounded-full border linia bg-krem-jasny p-1">
+        <button type="button" role="tab" id="pora-poludnie" aria-controls="dwa-domy-panel" aria-selected="true" data-pora="poludnie" class="pora rounded-full px-4 py-2.5 text-sm font-medium sm:px-5">Czerwiec, południe</button>
+        <button type="button" role="tab" id="pora-wieczor" aria-controls="dwa-domy-panel" aria-selected="false" data-pora="wieczor" class="pora rounded-full px-4 py-2.5 text-sm font-medium sm:px-5">Ten sam dzień, wieczór</button>
+      </div>
+
+      <div id="dwa-domy-panel" role="tabpanel" aria-labelledby="pora-poludnie" class="mt-5">
+        <div class="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-mech sm:aspect-[16/9] lg:aspect-[16/8]">
+          <ObrazAI src={dzien} alt="Dwa identyczne domy z panelami na dachach, czerwcowe południe, widok z drona" sizes="(min-width: 1216px) 1152px, 100vw" class="absolute inset-0" podpis={false} />
+          <ObrazAI src={wieczor} alt="Te same dwa domy wieczorem, w oknach zapalone światła" sizes="(min-width: 1216px) 1152px, 100vw" class="absolute inset-0 obraz-wieczor opacity-0 transition-opacity duration-700" podpis={false} />
+          <span class="absolute left-4 top-4 z-10 rounded-full bg-krem-jasny/90 px-3 py-1.5 text-xs font-semibold text-las sm:left-6 sm:top-6">Bez magazynu</span>
+          <span class="absolute right-4 top-4 z-10 rounded-full bg-las/90 px-3 py-1.5 text-xs font-semibold text-krem-jasny sm:right-6 sm:top-6">Z magazynem</span>
+          <span class="podpis-ai">Ilustracja wygenerowana przez AI</span>
+        </div>
+
+        <div class="mt-4 grid gap-4 md:grid-cols-2">
+          {(['lewy', 'prawy'] as const).map((strona) => (
+            <article class={`rounded-[1.5rem] p-6 sm:p-8 ${strona === 'lewy' ? 'bg-krem-jasny border linia' : 'bg-las text-krem-jasny'}`} data-strona={strona}>
+              <p class={`text-xs font-semibold uppercase tracking-[0.14em] ${strona === 'lewy' ? 'text-szalwia-ciemna' : 'text-szalwia-jasna'}`}>
+                {strona === 'lewy' ? 'Dom bez magazynu' : 'Dom z magazynem'}
+              </p>
+              {(['poludnie', 'wieczor'] as const).map((pora) => {
+                const s = stany[pora][strona];
+                return (
+                  <div data-stan={pora} hidden={pora === 'wieczor'}>
+                    <p class="mt-4 font-heading text-[2.4rem] font-semibold leading-none tracking-[-0.03em] liczby sm:text-5xl">{s.duzo}</p>
+                    <p class={`mt-3 ${strona === 'lewy' ? 'text-atrament/70' : 'text-krem-jasny/75'}`}>{s.opis}</p>
+                    <div class={`przeplyw mt-6 flex items-center gap-3 text-sm font-medium ${strona === 'lewy' ? 'text-las' : 'text-krem-jasny'}`} aria-hidden="true">
+                      <span>{s.z}</span>
+                      <i class="strzalka"></i>
+                      <span>{s.do}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <p class="mt-6 max-w-3xl text-sm leading-relaxed text-atrament/70">
+        Na każdej kilowatogodzinie, którą zamiast oddać w południe zużyjesz wieczorem, różnica to ok. 1 zł.
+        Ceny orientacyjne z 2026 r.: prąd w taryfie G11 z opłatami, wartość energii oddanej w czerwcu w net-billingu.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pora { color: color-mix(in srgb, var(--color-atrament) 70%, transparent); transition: background-color 0.25s, color 0.25s; }
+  .pora[aria-selected="true"] { background: var(--color-las); color: var(--color-krem-jasny); }
+  .strzalka {
+    position: relative; flex: 1; max-width: 9rem; height: 1px;
+    background-image: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 12px);
+    background-size: 12px 1px; opacity: 0.75;
+    animation: plyn 0.9s linear infinite;
+  }
+  .strzalka::after {
+    content: ""; position: absolute; right: -1px; top: -4px; width: 9px; height: 9px;
+    border-top: 1px solid currentColor; border-right: 1px solid currentColor; transform: rotate(45deg);
+  }
+  @keyframes plyn { to { background-position-x: 12px; } }
+</style>
+
+<script>
+  const blok = document.querySelector<HTMLElement>('[data-dwa-domy]');
+  if (blok) {
+    const przyciski = blok.querySelectorAll<HTMLButtonElement>('.pora');
+    const wieczor = blok.querySelector<HTMLElement>('.obraz-wieczor')!;
+    const panel = blok.querySelector<HTMLElement>('[role="tabpanel"]')!;
+    let pora: 'poludnie' | 'wieczor' = 'poludnie';
+    let auto = true;
+    let licznik: number | undefined;
+
+    const ustaw = (nowa: 'poludnie' | 'wieczor') => {
+      pora = nowa;
+      przyciski.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.pora === nowa)));
+      panel.setAttribute('aria-labelledby', `pora-${nowa}`);
+      wieczor.style.opacity = nowa === 'wieczor' ? '1' : '0';
+      blok.querySelectorAll<HTMLElement>('[data-stan]').forEach((el) => (el.hidden = el.dataset.stan !== nowa));
+    };
+
+    przyciski.forEach((b) =>
+      b.addEventListener('click', () => {
+        auto = false;
+        window.clearInterval(licznik);
+        ustaw(b.dataset.pora as 'poludnie' | 'wieczor');
+      }),
+    );
+
+    // Sam przełącza porę co kilka sekund, dopóki ktoś nie kliknie. Tylko gdy sekcja jest na ekranie.
+    const bezRuchu = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!bezRuchu) {
+      new IntersectionObserver(
+        ([w]) => {
+          window.clearInterval(licznik);
+          if (w.isIntersecting && auto) {
+            licznik = window.setInterval(() => ustaw(pora === 'poludnie' ? 'wieczor' : 'poludnie'), 5000);
+          }
+        },
+        { threshold: 0.45 },
+      ).observe(blok);
+    }
+  }
+</script>
