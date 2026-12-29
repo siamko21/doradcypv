@@ -7,6 +7,7 @@ import { WOJEWODZTWA } from '../config/firma';
 const aktywne = new Set<string>(WOJEWODZTWA.map((w) => w.kod));
 const sciezki = Object.entries(mapa.paths as Record<string, string>);
 const [kx, ky] = mapa.kalisz as [number, number];
+const duza = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 ---
 <section id="region" class="py-24 lg:py-32">
   <div class="kontener grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
@@ -20,7 +21,10 @@ const [kx, ky] = mapa.kalisz as [number, number];
         {WOJEWODZTWA.map((w) => (
           <li class="border-b linia">
             <span data-woj={w.kod} class="woj-pozycja flex items-center gap-3 py-3 text-[1.0625rem] font-medium">
-              <span class="h-2 w-2 rounded-full bg-szalwia-ciemna"></span>{w.nazwa.charAt(0).toUpperCase() + w.nazwa.slice(1)}
+              <span class="h-2 w-2 rounded-full bg-szalwia-ciemna"></span>
+              {w.strona
+                ? <a href={w.strona} class="underline decoration-las/25 underline-offset-4 hover:decoration-las">{duza(w.nazwa)}</a>
+                : duza(w.nazwa)}
             </span>
           </li>
         ))}

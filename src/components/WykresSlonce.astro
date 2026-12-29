@@ -1,0 +1,91 @@
+---
+// Średnia dzienna produkcja paneli w kolejnych miesiącach (Poznań) i najmniejszy magazyn z dotacją jako linia.
+// Dymek pokazuje się po najechaniu albo dotknięciu, wszystkie liczby (3 miasta) są też w tabeli pod wykresem.
+import { PME2 } from '../config/dotacje';
+import { SLONCE, MIESIACE, dziennie, rocznie, liczbaPL } from '../config/wielkopolska';
+
+const SKALA = 25;
+const minimum = Math.max(PME2.minPojemnoscKWh, PME2.kWhNaKWp * SLONCE.mocKWp);
+const poznan = dziennie(SLONCE.miasta[0].miesiace);
+const skrajne = [poznan.indexOf(Math.max(...poznan)), poznan.indexOf(Math.min(...poznan))];
+const wys = (v: number) => `${((v / SKALA) * 100).toFixed(2)}%`;
+const krawedz = (i: number) => (i < 3 ? 'left-0' : i > 8 ? 'right-0' : 'left-1/2 -translate-x-1/2');
+---
+<figure class="rounded-[1.75rem] border linia bg-krem p-6 sm:p-9">
+  <figcaption>
+    <p class="font-heading text-lg font-semibold tracking-[-0.01em] sm:text-xl">Ile kWh dziennie dają panele {SLONCE.mocKWp}&nbsp;kWp w&nbsp;Poznaniu</p>
+    <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-atrament/70">
+      <li class="flex items-center gap-2"><span class="h-3 w-3 rounded-[3px] bg-szalwia-ciemna" aria-hidden="true"></span>ponad {minimum}&nbsp;kWh dziennie</li>
+      <li class="flex items-center gap-2"><span class="h-3 w-3 rounded-[3px] bg-szalwia-jasna" aria-hidden="true"></span>mniej</li>
+    </ul>
+  </figcaption>
+
+  <div class="mt-9 grid grid-cols-[1.25rem_1fr] gap-x-2 sm:gap-x-3" aria-hidden="true">
+    <div class="relative h-60 text-right text-xs text-atrament/60 liczby sm:h-72">
+      {[0, 10, 20].map((t) => <span class="absolute right-0 translate-y-1/2" style={`bottom:${wys(t)}`}>{t}</span>)}
+    </div>
+    <div class="relative h-60 sm:h-72">
+      {[0, 20].map((t) => <span class="absolute inset-x-0 border-t linia" style={`bottom:${wys(t)}`}></span>)}
+      <ol class="absolute inset-0 grid grid-cols-12">
+        {poznan.map((v, i) => (
+          <li class="slupek relative flex items-end justify-center outline-none" tabindex="-1">
+            <span class={`w-[62%] max-w-6 rounded-t-[4px] ${v >= minimum ? 'bg-szalwia-ciemna' : 'bg-szalwia-jasna'}`} style={`height:${wys(v)}`}></span>
+            {skrajne.includes(i) && (
+              <span class="wartosc absolute left-1/2 -translate-x-1/2 pb-1.5 font-heading text-sm font-semibold liczby" style={`bottom:${wys(v)}`}>{liczbaPL(v, 1)}</span>
+            )}
+            <span class={`dymek ${krawedz(i)}`} style={`bottom:calc(${wys(v)} + 0.5rem)`}>
+              <strong class="block font-heading text-base font-semibold liczby">{liczbaPL(v, 1)}&nbsp;kWh</strong>
+              <span class="text-krem-jasny/75">{MIESIACE[i]}, średnio na dzień</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <span class="linia-progu" style={`bottom:${wys(minimum)}`}></span>
+    </div>
+    <span></span>
+    <ol class="mt-2 grid grid-cols-12 text-center text-[0.6875rem] text-atrament/65 sm:text-xs">
+      {MIESIACE.map((m) => <li>{m.slice(0, 3)}</li>)}
+    </ol>
+  </div>
+  <p class="mt-5 flex items-start gap-3 text-sm leading-relaxed text-atrament/75">
+    <span class="mt-[0.7em] w-6 shrink-0 border-t-[1.5px] border-dashed border-las" aria-hidden="true"></span>
+    <span>{minimum}&nbsp;kWh: najmniejszy magazyn, do którego dopłaca program przy {SLONCE.mocKWp}&nbsp;kWp paneli.</span>
+  </p>
+
+  <details class="tabela mt-6 border-t linia pt-5">
+    <summary class="cursor-pointer text-sm font-medium text-las underline decoration-las/30 underline-offset-4 hover:decoration-las">Pokaż liczby dla Poznania, Leszna i Piły</summary>
+    <table class="mt-5 w-full text-sm liczby">
+      <caption class="pb-3 text-left text-xs leading-relaxed text-atrament/70">Średnio kWh dziennie z paneli {SLONCE.mocKWp}&nbsp;kWp zwróconych na południe, bez cienia.</caption>
+      <thead>
+        <tr class="border-b linia text-right">
+          <th scope="col" class="py-2 text-left font-medium text-atrament/70">Miesiąc</th>
+          {SLONCE.miasta.map((m) => <th scope="col" class="py-2 font-heading font-semibold">{m.nazwa}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {MIESIACE.map((nazwa, i) => (
+          <tr class="border-b linia text-right">
+            <th scope="row" class="py-2 text-left font-normal text-atrament/75">{nazwa}</th>
+            {SLONCE.miasta.map((m) => <td class="py-2">{liczbaPL(dziennie(m.miesiace)[i], 1)}</td>)}
+          </tr>
+        ))}
+        <tr class="text-right font-semibold">
+          <th scope="row" class="py-3 text-left">Cały rok, kWh</th>
+          {SLONCE.miasta.map((m) => <td class="py-3">{liczbaPL(rocznie(m.rok))}</td>)}
+        </tr>
+      </tbody>
+    </table>
+  </details>
+</figure>
+
+<style>
+  .linia-progu { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--color-las); pointer-events: none; }
+  .dymek {
+    position: absolute; z-index: 5; width: max-content; padding: 0.55rem 0.8rem; border-radius: 0.75rem;
+    background: var(--color-las); color: var(--color-krem-jasny); font-size: 0.8125rem; line-height: 1.35;
+    opacity: 0; pointer-events: none; transition: opacity 0.15s;
+  }
+  .slupek:hover .dymek, .slupek:focus .dymek { opacity: 1; }
+  .slupek:hover > span:first-child, .slupek:focus > span:first-child { filter: brightness(0.88); }
+  .slupek:hover .wartosc, .slupek:focus .wartosc { opacity: 0; }
+</style>

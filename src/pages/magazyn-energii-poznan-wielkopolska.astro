@@ -1,0 +1,269 @@
+---
+// Strona regionu. Liczby: config/wielkopolska.ts (oferty, słońce, operator) i config/dotacje.ts (PME2).
+// Nie kopiować pod inne województwa z podmienioną nazwą: Google traktuje takie strony jak spam.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import MobilnyPasek from '../components/MobilnyPasek.astro';
+import MapaWielkopolski from '../components/MapaWielkopolski.astro';
+import WykresMagazyny from '../components/WykresMagazyny.astro';
+import WykresSlonce from '../components/WykresSlonce.astro';
+import KalkulatorDotacji from '../components/KalkulatorDotacji.astro';
+import ListaPytan from '../components/ListaPytan.astro';
+import Wycena from '../components/Wycena.astro';
+import ObrazAI from '../components/ObrazAI.astro';
+import wies from '../assets/ai/wies_z_lotu.jpg';
+import dach from '../assets/ai/dach_detal.jpg';
+import { PME2, zl, dataPL } from '../config/dotacje';
+import { FIRMA } from '../config/firma';
+import { bezSierot } from '../lib/tekst';
+import { OFERTY, SLONCE, OPERATORZY, ZGLOSZENIE, ENEA_Z_MAGAZYNEM, ZRODLA, SPRAWDZONO, dziennie, liczbaPL } from '../config/wielkopolska';
+
+const kWh = (n: number | string) => `${n}\u00A0kWh`;
+const minimum = (kWp: number) => Math.max(PME2.minPojemnoscKWh, PME2.kWhNaKWp * kWp);
+const poznan = dziennie(SLONCE.miasta[0].miesiace);
+const najmniej = kWh(liczbaPL(Math.min(...poznan), 1));
+const najwiecej = kWh(liczbaPL(Math.max(...poznan), 1));
+
+const etapy = [
+  {
+    kiedy: 'Po montażu',
+    tytul: 'Zgłoszenie z mocą magazynu',
+    tekst: `Magazyn trzeba zgłosić operatorowi także wtedy, gdy dokładasz go do paneli, które już działają. Od ${dataPL(ZGLOSZENIE.mocMagazynuOd)} w zgłoszeniu podaje się też moc magazynu.`,
+  },
+  {
+    kiedy: `Do ${ZGLOSZENIE.dniNaPrzylaczenie} dni`,
+    tytul: 'Operator przyłącza instalację',
+    tekst: `Operator potwierdza datę zgłoszenia i ma ${ZGLOSZENIE.dniNaPrzylaczenie} dni na przyłączenie mikroinstalacji. Nie pobiera za to opłaty, a licznik montuje na swój koszt.`,
+  },
+  {
+    kiedy: 'Przed wnioskiem',
+    tytul: 'Zaświadczenie na aktualnym wzorze',
+    tekst: 'Do wniosku o dotację potrzebne jest zaświadczenie operatora według wzoru z programu: z numerem PPE, parametrami instalacji i danymi magazynu. Sam dokument aktualizacyjny, który operator wydaje po dołożeniu magazynu, nie wystarczy.',
+  },
+  {
+    kiedy: 'Na końcu',
+    tytul: 'Wniosek o dotację',
+    tekst: 'Kompletujemy załączniki i przygotowujemy wniosek za Ciebie. Brak jednego wymaganego załącznika oznacza odrzucenie bez możliwości poprawy.',
+  },
+];
+
+const pytania = [
+  {
+    q: 'Jaki magazyn przy 5, 8 i 10\u00A0kWp paneli?',
+    a: `Żeby dostać dotację, magazyn musi mieć co najmniej ${kWh(PME2.kWhNaKWp)} na każdy 1\u00A0kWp paneli i nie mniej niż ${kWh(PME2.minPojemnoscKWh)}. Przy 5\u00A0kWp to minimum ${kWh(minimum(5))}, przy 8\u00A0kWp ${kWh(minimum(8))}, a przy 10\u00A0kWp ${kWh(minimum(10))}. W naszych ofertach dla Wielkopolski najczęściej jest to ${kWh(OFERTY.najczestsza)}.`,
+  },
+  {
+    q: 'Czy zimą magazyn naładuje się ze słońca?',
+    a: `Zwykle nie do pełna. Panele ${SLONCE.mocKWp}\u00A0kWp w Poznaniu dają w grudniu średnio ${najmniej} dziennie, a w maju ${najwiecej}. Większy magazyn tego nie zmieni, bo zimą brakuje słońca, a nie pojemności.`,
+  },
+  {
+    q: 'Kto jest operatorem sieci w Wielkopolsce?',
+    a: `W Poznaniu, Lesznie, Pile i Gnieźnie Enea Operator, a w okolicach Kalisza, Konina i Ostrowa Wielkopolskiego Energa-Operator. Nazwę swojego operatora znajdziesz na rachunku za prąd.`,
+  },
+  {
+    q: 'Czy magazyn może mieć większą moc niż panele?',
+    a: `Tak. Od ${dataPL(ZGLOSZENIE.mocMagazynuOd)} operator nie wlicza mocy magazynu do mocy mikroinstalacji, jeśli nie przekracza ona ${liczbaPL(ZGLOSZENIE.krotnoscMocy, 1)}-krotności mocy paneli, a cała instalacja nie oddaje do sieci więcej niż moc paneli. Przy 5\u00A0kWp to magazyn o mocy do ${5 * ZGLOSZENIE.krotnoscMocy}\u00A0kW. Chodzi o moc w kW, a nie o pojemność w kWh.`,
+  },
+  {
+    q: 'Operator wydał mi dokument aktualizacyjny. Wystarczy do wniosku o dotację?',
+    a: `Nie. Do wniosku trzeba dołączyć też zaświadczenie o przyłączeniu na aktualnym wzorze programu, z numerem PPE i danymi magazynu. Jeśli instalację przyłączono po starcie naboru (${dataPL(PME2.naborOd)}), wniosek bez nowego wzoru zostanie od razu odrzucony.`,
+  },
+  {
+    q: 'Montujecie w całej Wielkopolsce?',
+    a: 'Tak, w całym województwie wielkopolskim. Ekipy wyjeżdżają z bazy w okolicach Kalisza, a sam montaż magazynu trwa jeden dzień.',
+  },
+];
+
+const okruszki = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Strona główna', item: `${FIRMA.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Poznań i Wielkopolska' },
+  ],
+};
+---
+
+<BaseLayout
+  title="Magazyn energii Poznań i Wielkopolska z dotacją | DoradcyPV"
+  description={`Jaki magazyn energii dobieramy w Wielkopolsce, ile prądu dają panele w Poznaniu, Lesznie i Pile, jak zgłosić magazyn. Dotacja do ${zl(PME2.maxMagazynEnergii)}.`.replace(/\u00A0/g, ' ')}
+  canonicalPath="/magazyn-energii-poznan-wielkopolska"
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(okruszki)} />
+  <Nav nadHero wycena="#wycena" />
+
+  <main id="tresc">
+    <header class="overflow-hidden bg-las pb-16 pt-32 text-krem-jasny lg:pb-20 lg:pt-36">
+      <div class="kontener grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-10">
+        <div class="lg:col-span-7">
+          <nav aria-label="Okruszki" class="text-sm text-krem-jasny/60">
+            <a href="/" class="hover:text-krem-jasny">Strona główna</a> <span class="mx-2">/</span> <span>Poznań i Wielkopolska</span>
+          </nav>
+          <h1 class="naglowek-xl mt-8 max-w-[14ch]">Magazyn energii w&nbsp;Poznaniu i&nbsp;Wielkopolsce</h1>
+          <p class="lead mt-7 max-w-[35rem] text-krem-jasny/80">
+            {bezSierot('Nasze ekipy wyjeżdżają spod Kalisza i montują magazyny w całym województwie. Sprawdź, jaką pojemność dobieramy tu najczęściej, ile prądu dają panele w Twojej okolicy i jak zgłosić magazyn do operatora sieci.')}
+          </p>
+          <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+            <a href="#wycena" class="btn btn-jasny">Bezpłatna wycena</a>
+            <a href="#kalkulator" class="btn btn-obrys-jasny">Policz swoją dotację</a>
+          </div>
+          <dl class="mt-12 grid grid-cols-2 gap-x-6 gap-y-6 border-t linia-jasna pt-6 sm:grid-cols-3">
+            <div>
+              <dt class="font-heading text-xl font-semibold tracking-[-0.02em] text-zloto liczby sm:text-2xl">do {zl(PME2.maxMagazynEnergii)}</dt>
+              <dd class="mt-1 text-sm leading-snug text-krem-jasny/65">dotacji na magazyn z&nbsp;programu PME2</dd>
+            </div>
+            <div>
+              <dt class="font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl">1 dzień</dt>
+              <dd class="mt-1 text-sm leading-snug text-krem-jasny/65">trwa montaż własną ekipą</dd>
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <dt class="font-heading text-xl font-semibold tracking-[-0.02em] liczby sm:text-2xl">do {new Date(PME2.naborDo).toLocaleDateString('pl-PL')}</dt>
+              <dd class="mt-1 text-sm leading-snug text-krem-jasny/65">trwa nabór wniosków</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="lg:col-span-5">
+          <MapaWielkopolski />
+        </div>
+      </div>
+    </header>
+
+    <section id="pojemnosc" class="py-24 lg:py-32">
+      <div class="kontener grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-16">
+        <div class="lg:col-span-5 pojaw">
+          <h2 class="naglowek-l">W Wielkopolsce najczęściej dobieramy {OFERTY.najczestsza}&nbsp;kWh</h2>
+          <p class="lead mt-6 text-atrament/70">
+            {bezSierot(`Policzyliśmy pojemność magazynu w ofertach, które przygotowaliśmy dla ${OFERTY.domy}\u00A0domów w Wielkopolsce ${OFERTY.okres}.`)}
+          </p>
+          <dl class="mt-9 border-t linia">
+            <div class="flex items-baseline justify-between gap-6 border-b linia py-5">
+              <dt class="leading-snug text-atrament/75">Sam magazyn do paneli, które już działają</dt>
+              <dd class="shrink-0 whitespace-nowrap font-heading text-3xl font-semibold tracking-[-0.03em]">{OFERTY.samMagazyn.medianaKWh}&nbsp;kWh</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-6 border-b linia py-5">
+              <dt class="leading-snug text-atrament/75">Nowe panele ({OFERTY.zPanelami.panele}) razem z&nbsp;magazynem</dt>
+              <dd class="shrink-0 whitespace-nowrap font-heading text-3xl font-semibold tracking-[-0.03em]">{OFERTY.zPanelami.medianaKWh}&nbsp;kWh</dd>
+            </div>
+          </dl>
+          <p class="mt-3 text-sm leading-relaxed text-atrament/70">
+            {bezSierot(`Podajemy medianę, czyli wartość środkową. W naszych ofertach z całej Polski w obu przypadkach to ${kWh(OFERTY.medianaPolskaKWh)}.`)}
+          </p>
+          <p class="mt-7 leading-relaxed text-atrament/75">
+            {bezSierot(`O pojemności decyduje moc paneli. Program dopłaca do magazynu, który ma co najmniej ${kWh(PME2.kWhNaKWp)} na każdy 1\u00A0kWp i nie mniej niż ${kWh(PME2.minPojemnoscKWh)}, więc przy 10\u00A0kWp potrzeba już ${kWh(minimum(10))}.`)}
+          </p>
+        </div>
+        <div class="lg:col-span-7 pojaw">
+          <WykresMagazyny />
+        </div>
+      </div>
+    </section>
+
+    <section id="slonce" class="bg-krem-jasny py-24 lg:py-32">
+      <div class="kontener grid gap-14 lg:grid-cols-12 lg:gap-16">
+        <div class="lg:col-span-5 pojaw">
+          <h2 class="naglowek-l">Od lutego do października słońce daje ponad {minimum(SLONCE.mocKWp)}&nbsp;kWh dziennie</h2>
+          <p class="lead mt-6 text-atrament/70">
+            {bezSierot(`Tyle daje w Poznaniu średni dzień z paneli ${SLONCE.mocKWp}\u00A0kWp. To więcej, niż mieści najmniejszy magazyn z dotacją. Część prądu dom zużyje od razu, reszta czeka na wieczór.`)}
+          </p>
+          <p class="mt-6 leading-relaxed text-atrament/75">
+            {bezSierot(`Od listopada do stycznia jest inaczej: w grudniu to średnio ${najmniej} dziennie. Większy magazyn tego nie zmieni, bo zimą brakuje słońca, a nie pojemności.`)}
+          </p>
+          <p class="mt-6 leading-relaxed text-atrament/75">
+            {bezSierot('W Lesznie słońca jest trochę więcej niż w Poznaniu, w Pile trochę mniej. Dach zwrócony na wschód albo zachód da mniej niż południowy.')}
+          </p>
+          <ObrazAI src={dach} alt="Dom z panelami na dachu zimą, na trawniku cienka warstwa śniegu" sizes="(min-width: 1024px) 40vw, 1px" class="mt-10 hidden aspect-[16/10] rounded-[1.5rem] lg:block" />
+        </div>
+        <div class="self-start lg:sticky lg:top-28 lg:col-span-7 pojaw">
+          <WykresSlonce />
+        </div>
+      </div>
+    </section>
+
+    <section id="operator" class="py-24 lg:py-32">
+      <div class="kontener">
+        <div class="relative overflow-hidden rounded-[1.75rem] pojaw">
+          <ObrazAI src={wies} alt="Wieś na równinie widziana z góry, domy wzdłuż drogi i pola po horyzont" sizes="(min-width: 1216px) 1152px, 100vw" class="aspect-[4/5] sm:aspect-[16/7]" imgClass="object-[60%_60%]" />
+          <div class="absolute inset-0 bg-[linear-gradient(180deg,rgb(24_30_22/0.72)_0%,rgb(24_30_22/0.1)_70%)] sm:bg-[linear-gradient(90deg,rgb(24_30_22/0.86)_0%,rgb(24_30_22/0.62)_38%,rgb(24_30_22/0)_72%)]"></div>
+          <p class="absolute left-0 top-0 max-w-[24rem] p-7 text-krem-jasny sm:p-10 lg:p-14">
+            <span class="block font-heading text-6xl font-semibold tracking-[-0.04em] sm:text-7xl">ok. {ENEA_Z_MAGAZYNEM.procent}%</span>
+            <span class="mt-3 block text-lg leading-relaxed text-krem-jasny/85">właścicieli mikroinstalacji w&nbsp;sieci Enea Operator ma magazyn energii ({ENEA_Z_MAGAZYNEM.stan}).</span>
+          </p>
+        </div>
+
+        <div class="mt-16 grid gap-14 lg:grid-cols-12 lg:gap-16">
+          <div class="self-start lg:sticky lg:top-28 lg:col-span-5 pojaw">
+            <h2 class="naglowek-l">Zgłoszenie do operatora: co, kiedy i&nbsp;jaki dokument</h2>
+            <p class="lead mt-6 text-atrament/70">
+              Bez zgłoszenia nie ma dotacji, a&nbsp;zły dokument od operatora potrafi przekreślić wniosek.
+            </p>
+            <dl class="mt-9 border-t linia">
+              {OPERATORZY.map((o) => (
+                <div class="border-b linia py-4">
+                  <dt class="font-heading text-lg font-semibold">{o.nazwa}</dt>
+                  <dd class="mt-0.5 leading-relaxed text-atrament/70">{o.miasta}</dd>
+                </div>
+              ))}
+            </dl>
+            <p class="mt-3 text-sm text-atrament/70">Nazwę swojego operatora znajdziesz na rachunku za prąd.</p>
+          </div>
+
+          <ol class="border-t linia lg:col-span-7">
+            {etapy.map((e) => (
+              <li class="grid gap-2 border-b linia py-8 sm:grid-cols-[9.5rem_1fr] sm:gap-6 pojaw">
+                <span class="font-heading font-semibold text-szalwia-ciemna sm:pt-1">{e.kiedy}</span>
+                <div>
+                  <h3 class="naglowek-m">{e.tytul}</h3>
+                  <p class="mt-3 leading-relaxed text-atrament/75">{bezSierot(e.tekst)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="kalkulator" class="bg-las py-24 text-krem-jasny lg:py-32">
+      <div class="kontener grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
+        <div class="lg:col-span-5">
+          <h2 class="naglowek-l">Policz dotację dla swojego domu</h2>
+          <p class="lead mt-6 text-krem-jasny/75">
+            {bezSierot(`Ustaw moc paneli i pojemność magazynu. Kalkulator sprawdzi warunek ${kWh(PME2.kWhNaKWp)} na 1\u00A0kWp i policzy dotację według zasad programu.`)}
+          </p>
+          <a href="/dotacje/przydomowe-magazyny-energii-2026" class="mt-7 inline-block underline decoration-krem-jasny/35 underline-offset-4 hover:decoration-krem-jasny">Wszystkie zasady PME2 w&nbsp;skrócie</a>
+        </div>
+        <div class="lg:col-span-7">
+          <KalkulatorDotacji />
+        </div>
+      </div>
+    </section>
+
+    <section id="pytania" class="py-24 lg:py-32">
+      <div class="kontener grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div class="self-start lg:sticky lg:top-28 lg:col-span-4 pojaw">
+          <h2 class="naglowek-l">Pytania i&nbsp;odpowiedzi</h2>
+          <p class="mt-6 leading-relaxed text-atrament/70">
+            Nie ma tu Twojego pytania? Zadzwoń: <a href={`tel:${FIRMA.telefon}`} class="whitespace-nowrap font-semibold text-las underline decoration-las/30 underline-offset-4 hover:decoration-las liczby">{FIRMA.telefonCzytelny}</a>
+          </p>
+        </div>
+        <div class="lg:col-span-8">
+          <ListaPytan pytania={pytania} />
+          <div class="mt-10 text-sm leading-relaxed text-atrament/70">
+            <p class="font-semibold text-atrament">Skąd są liczby (sprawdzone {dataPL(SPRAWDZONO)})</p>
+            <ul class="mt-3 space-y-1.5">
+              <li>Pojemności: nasze oferty, same sumy, bez danych klientów.</li>
+              {ZRODLA.map((z) => (
+                <li><a href={z.url} target="_blank" rel="noopener" class="underline decoration-las/25 underline-offset-2 hover:decoration-las">{z.nazwa}</a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <Wycena />
+  </main>
+
+  <Footer />
+  <MobilnyPasek wycena="#wycena" />
+</BaseLayout>

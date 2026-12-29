@@ -1,11 +1,16 @@
 ---
 // Przyklejony pasek na telefonie: zadzwoń / wycena. Chowa się przy hero i przy formularzu.
 import { FIRMA } from '../config/firma';
+
+interface Props {
+  wycena?: string;
+}
+const { wycena = '/#wycena' } = Astro.props;
 ---
 <div id="mobilny-pasek" class="fixed inset-x-0 bottom-0 z-40 translate-y-full border-t linia bg-krem-jasny/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md transition-transform duration-300 sm:hidden" aria-hidden="true">
   <div class="grid grid-cols-2 gap-2.5">
     <a href={`tel:${FIRMA.telefon}`} class="btn btn-obrys py-3" tabindex="-1">Zadzwoń</a>
-    <a href="/#wycena" class="btn btn-ciemny py-3" tabindex="-1">Bezpłatna wycena</a>
+    <a href={wycena} class="btn btn-ciemny py-3" tabindex="-1">Bezpłatna wycena</a>
   </div>
 </div>
 

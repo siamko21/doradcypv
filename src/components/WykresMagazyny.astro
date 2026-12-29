@@ -1,0 +1,44 @@
+---
+// Pojemność magazynu w ofertach z Wielkopolski. Wykres jest tabelą: słupek to udział, obok liczba domów.
+import { OFERTY } from '../config/wielkopolska';
+
+const najwiecej = Math.max(...OFERTY.pojemnosci.map((p) => p.domy));
+const procent = (n: number) => Math.round((n / OFERTY.domy) * 100);
+---
+<figure class="rounded-[1.75rem] border linia bg-krem-jasny p-6 sm:p-9">
+  <figcaption class="font-heading text-lg font-semibold tracking-[-0.01em] sm:text-xl">Pojemność magazynu w&nbsp;ofertach dla Wielkopolski</figcaption>
+  <table class="mt-6 w-full border-collapse">
+    <thead>
+      <tr class="text-left text-xs text-atrament/65">
+        <th scope="col" class="pb-3 pr-4 font-medium">Magazyn</th>
+        <th scope="col" class="w-full pb-3 font-medium">Udział domów</th>
+        <th scope="col" class="pb-3 pl-4 text-right font-medium">Domy</th>
+      </tr>
+    </thead>
+    <tbody>
+      {OFERTY.pojemnosci.map((p) => (
+        <tr class="wiersz border-t linia">
+          <th scope="row" class="whitespace-nowrap py-4 pr-4 text-left font-heading text-base font-semibold liczby sm:text-lg">{p.nazwa}&nbsp;kWh</th>
+          <td class="py-4">
+            <div class="flex items-center gap-3">
+              <span
+                class={`h-5 shrink-0 rounded-r-[4px] ${p.nazwa === OFERTY.najczestsza ? 'bg-las' : 'bg-szalwia-jasna'}`}
+                style={`width:${((p.domy / najwiecej) * 78).toFixed(1)}%`}
+                aria-hidden="true"></span>
+              <span class="font-heading font-semibold liczby">{procent(p.domy)}%</span>
+            </div>
+          </td>
+          <td class="py-4 pl-4 text-right text-sm text-atrament/70 liczby">{p.domy}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="mt-4 border-t linia pt-5 text-sm leading-relaxed text-atrament/70">
+    {OFERTY.domy} domów. Dom z&nbsp;kilkoma wariantami liczymy raz, według ostatniej oferty. To oferty, a&nbsp;nie lista montaży.
+  </p>
+</figure>
+
+<style>
+  .wiersz { transition: background-color 0.15s; }
+  .wiersz:hover { background: color-mix(in srgb, var(--color-mech) 45%, transparent); }
+</style>

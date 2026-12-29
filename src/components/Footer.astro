@@ -13,6 +13,10 @@ const rok = new Date().getFullYear();
       </p>
       <a href={`tel:${FIRMA.telefon}`} class="mt-8 inline-block font-heading text-3xl font-semibold tracking-[-0.02em] liczby hover:text-szalwia-jasna">{FIRMA.telefonCzytelny}</a>
       <p class="mt-2"><a href={`mailto:${FIRMA.email}`} class="text-krem-jasny/75 underline decoration-krem-jasny/25 underline-offset-4 hover:decoration-krem-jasny">{FIRMA.email}</a></p>
+      <ul class="mt-6 flex gap-6 text-[0.9375rem] text-krem-jasny/75">
+        <li><a href={FIRMA.facebook} target="_blank" rel="noopener" class="hover:text-krem-jasny">Facebook</a></li>
+        <li><a href={FIRMA.instagram} target="_blank" rel="noopener" class="hover:text-krem-jasny">Instagram</a></li>
+      </ul>
     </div>
 
     <nav aria-label="Stopka" class="grid grid-cols-2 gap-10 text-[0.9375rem] lg:col-span-4">
@@ -22,6 +26,7 @@ const rok = new Date().getFullYear();
           <li><a href="/#kalkulator" class="hover:text-krem-jasny">Kalkulator dotacji</a></li>
           <li><a href="/#magazyny" class="hover:text-krem-jasny">Magazyny</a></li>
           <li><a href="/#jak-pracujemy" class="hover:text-krem-jasny">Jak pracujemy</a></li>
+          <li><a href="/magazyn-energii-poznan-wielkopolska" class="hover:text-krem-jasny">Poznań i&nbsp;Wielkopolska</a></li>
           <li><a href="/#faq" class="hover:text-krem-jasny">Pytania</a></li>
           <li><a href="/#wycena" class="hover:text-krem-jasny">Bezpłatna wycena</a></li>
         </ul>

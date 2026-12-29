@@ -1,6 +1,7 @@
 // Dane firmy w jednym miejscu: stopka, schema.org, polityka, strona /co-dalej.
 export const FIRMA = {
   marka: 'DoradcyPV',
+  markaInaczej: 'Doradcy PV', // tak bywa wpisywana w wyszukiwarkę
   nazwaPrawna: 'HONESTO Kinga Różańska',
   nip: '782-237-85-73',
   email: 'kontakt@doradcypv.pl',
@@ -8,18 +9,20 @@ export const FIRMA = {
   telefonCzytelny: '600 134 678',
   url: 'https://doradcypv.pl',
   baza: 'Wielkopolska, okolice Kalisza',
+  facebook: 'https://www.facebook.com/doradcypv',
+  instagram: 'https://www.instagram.com/doradcypv/',
 } as const;
 
-// Województwa jak w kampanii (decyzja CEO 20.12.2026). Kody ISO do mapy.
-export const WOJEWODZTWA = [
+// Województwa jak w kampanii (decyzja CEO 20.12.2026). Kody ISO do mapy, strona = podstrona regionu.
+export const WOJEWODZTWA: readonly { kod: string; nazwa: string; strona?: string }[] = [
   { kod: 'PL-ZP', nazwa: 'zachodniopomorskie' },
   { kod: 'PL-PM', nazwa: 'pomorskie' },
   { kod: 'PL-KP', nazwa: 'kujawsko-pomorskie' },
-  { kod: 'PL-WP', nazwa: 'wielkopolskie' },
+  { kod: 'PL-WP', nazwa: 'wielkopolskie', strona: '/magazyn-energii-poznan-wielkopolska' },
   { kod: 'PL-DS', nazwa: 'dolnośląskie' },
   { kod: 'PL-LD', nazwa: 'łódzkie' },
   { kod: 'PL-MZ', nazwa: 'mazowieckie' },
-] as const;
+];
 
 // Obietnica czasu oddzwonienia potwierdzona przez Rafała 20.12.2026 ("do utrzymania").
 export const ODDZWONIENIE_H = 2;

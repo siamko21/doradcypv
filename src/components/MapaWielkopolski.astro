@@ -1,0 +1,50 @@
+---
+// Mapa regionu na ciemnym tle: obrys z data/mapa-pl.json (Natural Earth, domena publiczna).
+// Etykiety są w HTML, nie w SVG, żeby na telefonie nie malały razem z mapą.
+import mapa from '../data/mapa-pl.json';
+import { SLONCE, rocznie, liczbaPL } from '../config/wielkopolska';
+
+const kadr = { x: 84, y: 106, w: 232, h: 276 };
+const { 'PL-WP': region, ...sasiedzi } = mapa.paths as Record<string, string>;
+// Przy Pile województwo jest za wąskie na podpis: wychodzi poza granicę, łączy go cienka linia.
+const odstep = (nazwa: string) => (nazwa === 'Piła' ? 46 : 0);
+const miejsce = ([x, y]: number[]) =>
+  `left:${(((x - kadr.x) / kadr.w) * 100).toFixed(2)}%;top:${(((y - kadr.y) / kadr.h) * 100).toFixed(2)}%`;
+---
+<figure class="mx-auto w-full max-w-[31rem]">
+  <div class="relative">
+    <svg viewBox={`${kadr.x} ${kadr.y} ${kadr.w} ${kadr.h}`} class="mapa h-auto w-full" aria-hidden="true">
+      {Object.values(sasiedzi).map((d) => <path d={d} class="sasiad" />)}
+      <path d={region} class="region" />
+      {SLONCE.miasta.filter((m) => odstep(m.nazwa)).map((m) => <path d={`M${m.mapa[0]},${m.mapa[1]}h${odstep(m.nazwa)}`} class="lacznik" />)}
+    </svg>
+    <ul>
+      {SLONCE.miasta.map((m) => (
+        <li>
+          <span class="punkt" style={miejsce(m.mapa)} aria-hidden="true"><span class="kropka"></span></span>
+          <span class={`absolute -translate-y-1/2 whitespace-nowrap leading-tight ${odstep(m.nazwa) ? 'ml-1.5' : 'ml-4'}`} style={miejsce([m.mapa[0] + odstep(m.nazwa), m.mapa[1]])}>
+            <span class="block text-sm text-krem-jasny/75">{m.nazwa}</span>
+            <span class="block font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{liczbaPL(rocznie(m.rok))}&nbsp;kWh</span>
+          </span>
+        </li>
+      ))}
+      <li class="punkt" style={miejsce(mapa.kalisz)}>
+        <span class="kropka baza" aria-hidden="true"></span>
+        <span class="absolute left-0 top-3.5 -translate-x-[62%] whitespace-nowrap text-xs font-semibold">Baza ekip</span>
+      </li>
+    </ul>
+  </div>
+  <figcaption class="mx-auto mt-2 max-w-[24rem] text-center text-sm leading-relaxed text-krem-jasny/65">
+    Tyle prądu w ciągu roku dają panele {SLONCE.mocKWp}&nbsp;kWp zwrócone na południe, bez cienia.
+  </figcaption>
+</figure>
+
+<style>
+  .mapa { mask-image: radial-gradient(closest-side, #000 74%, transparent 100%); -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%); }
+  .sasiad { fill: rgb(251 252 244 / 0.035); stroke: rgb(251 252 244 / 0.13); stroke-width: 0.7; }
+  .region { fill: #46533D; stroke: #9DB08A; stroke-width: 1.1; stroke-linejoin: round; }
+  .lacznik { stroke: rgb(251 252 244 / 0.55); stroke-width: 0.6; }
+  .punkt { position: absolute; width: 0; height: 0; }
+  .kropka { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--color-krem-jasny); box-shadow: 0 0 0 4px rgb(251 252 244 / 0.16); }
+  .kropka.baza { background: var(--color-las-gleboki); border: 2.5px solid var(--color-krem-jasny); }
+</style>

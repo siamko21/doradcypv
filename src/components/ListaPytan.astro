@@ -1,0 +1,39 @@
+---
+// Rozwijana lista pytań z danymi strukturalnymi FAQPage (strona główna i strona regionu).
+import { bezSierot } from '../lib/tekst';
+
+interface Props {
+  pytania: { q: string; a: string }[];
+  class?: string;
+}
+const { pytania, class: klasa = '' } = Astro.props;
+
+const zwykleSpacje = (t: string) => t.replace(/\u00A0/g, ' ');
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: pytania.map((p) => ({
+    '@type': 'Question',
+    name: zwykleSpacje(p.q),
+    acceptedAnswer: { '@type': 'Answer', text: zwykleSpacje(p.a) },
+  })),
+};
+---
+<div class={`border-t linia ${klasa}`}>
+  {pytania.map((p) => (
+    <details class="faq group border-b linia">
+      <summary class="flex cursor-pointer list-none items-start justify-between gap-6 py-6 font-heading text-lg font-semibold leading-snug tracking-[-0.01em] sm:text-xl">
+        <span>{bezSierot(p.q)}</span>
+        <span class="mt-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full ring-1 ring-las/20 transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
+          <svg viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M3 8h10" stroke-linecap="round"/></svg>
+        </span>
+      </summary>
+      <p class="max-w-2xl pb-7 pr-4 leading-relaxed text-atrament/70 sm:pr-12">{bezSierot(p.a)}</p>
+    </details>
+  ))}
+</div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+<style>
+  .faq summary::-webkit-details-marker { display: none; }
+</style>
