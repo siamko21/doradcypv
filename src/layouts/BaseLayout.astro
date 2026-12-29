@@ -30,13 +30,16 @@ const ogImageURL = new URL(ogImage, Astro.site).toString();
 const organizacja = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': `${FIRMA.url}/#firma`,
   name: FIRMA.marka,
+  alternateName: FIRMA.markaInaczej,
   legalName: FIRMA.nazwaPrawna,
   url: FIRMA.url,
   logo: `${FIRMA.url}/favicon-512.png`,
   email: FIRMA.email,
   telephone: FIRMA.telefon,
   taxID: FIRMA.nip,
+  sameAs: [FIRMA.facebook, FIRMA.instagram],
   areaServed: WOJEWODZTWA.map((w) => ({ '@type': 'AdministrativeArea', name: `województwo ${w.nazwa}` })),
   contactPoint: {
     '@type': 'ContactPoint',

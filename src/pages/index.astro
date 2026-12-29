@@ -12,9 +12,22 @@ import Faq from '../components/Faq.astro';
 import Wycena from '../components/Wycena.astro';
 import Footer from '../components/Footer.astro';
 import MobilnyPasek from '../components/MobilnyPasek.astro';
+import { FIRMA } from '../config/firma';
+
+// Nazwa witryny w wynikach Google (site name) pochodzi z tego wpisu na stronie głównej.
+const witryna = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: FIRMA.marka,
+  alternateName: [FIRMA.markaInaczej, 'doradcypv.pl'],
+  url: `${FIRMA.url}/`,
+  inLanguage: 'pl',
+  publisher: { '@id': `${FIRMA.url}/#firma` },
+};
 ---
 
 <BaseLayout canonicalPath="/">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(witryna)} />
   <Nav nadHero />
   <main id="tresc">
     <Hero />
